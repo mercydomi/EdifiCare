@@ -9,7 +9,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: process.env.EDIFICARE_BASE_URL || 'http://localhost:5173',
     headless: true,
     launchOptions: existsSync(chrome) ? { executablePath: chrome } : {},
     trace: 'off',
