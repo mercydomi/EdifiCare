@@ -100,8 +100,8 @@ class AutenticacionTests(TestCase):
         self.autenticar(self.admin)
         data = {'correo': 'nuevo@example.com', 'password': 'Una-clave-muy-segura-123',
                 'nombres': 'Ana', 'apellidos': 'Quispe', 'departamento_id': str(UUID(int=103))}
-        self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 201)
-        self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 400)
+        self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 503)
+        self.assertFalse(get_user_model().objects.filter(email='nuevo@example.com').exists())
 
     def test_limite_login(self):
         for _ in range(5):

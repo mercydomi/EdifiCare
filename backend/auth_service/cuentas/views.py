@@ -113,21 +113,7 @@ class UsersView(APIView):
         admin = admin_perfil(request.user)
         if not admin:
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
-        permitidos = {'correo', 'password', 'nombres', 'apellidos', 'departamento_id'}
-        if set(request.data) - permitidos:
-            return Response({'detalle': 'No se permiten modificar roles ni asignar edificios.'}, status=400)
-        serializer = CrearUsuarioSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        data = serializer.validated_data
-        try:
-            with transaction.atomic():
-                user = User.objects.create_user(username=data['correo'], email=data['correo'], password=data['password'],
-                                                first_name=data['nombres'], last_name=data['apellidos'])
-                Perfil.objects.create(usuario=user, rol=Perfil.Rol.RESIDENTE, edificio_id=admin.edificio_id,
-                                      departamento_id=data['departamento_id'])
-        except IntegrityError:
-            return Response({'detalle': 'No se pudo crear el usuario; verifique el correo.'}, status=400)
-        return Response(datos_usuario(user), status=201)
+        return Response({'detalle': 'La creación está suspendida hasta verificar el departamento en Finance.'}, status=503)
 
 
 class UserDetailView(APIView):

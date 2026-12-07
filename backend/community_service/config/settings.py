@@ -133,3 +133,12 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+import sys
+sys.path.insert(0, str(BASE_DIR.parent))
+AUTH_PUBLIC_KEY_PATH = os.getenv('AUTH_PUBLIC_KEY_PATH', str(BASE_DIR.parent / 'auth_service' / 'keys' / 'auth_public.pem'))
+AUTH_USERINFO_URL = os.getenv('AUTH_USERINFO_URL', 'http://127.0.0.1:18001/api/auth/me/')
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ('seguridad.autenticacion.AutenticacionJWTExterna',),
+    'DEFAULT_PERMISSION_CLASSES': ('seguridad.permisos.UsuarioAutenticado',),
+}

@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
+from seguridad.vistas import VerificarIdentidad, VerificarAdministrador, VerificarAmbito
 
 
 def health(request):
@@ -31,5 +32,8 @@ def health(request):
 
 urlpatterns = [
     path('health/', health),
+    path('api/verificacion/identidad/', VerificarIdentidad.as_view()),
+    path('api/verificacion/administrador/', VerificarAdministrador.as_view()),
+    path('api/verificacion/ambito/<uuid:edificio_id>/<uuid:departamento_id>/', VerificarAmbito.as_view()),
     path('admin/', admin.site.urls),
 ]
