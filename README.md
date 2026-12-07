@@ -1,0 +1,40 @@
+# EdifiCare
+
+Proyecto universitario para administrar edificios, cuotas de mantenimiento y áreas comunes. La arquitectura separa tres proyectos Django: Auth, Finance y Community; React consume sus API y cada servicio usa una base PostgreSQL independiente.
+
+La infraestructura y una pantalla de conectividad están implementadas. Autenticación, cuotas, pagos, reservas y comunicados están planificados; consulte [el plan](docs/plan_desarrollo.md).
+
+## Inicio local en Windows
+
+Requisitos: Python 3.12, Node.js, npm, Docker Desktop y Docker Compose. Desde la raíz del proyecto, copie `.env.example` a `.env` y reemplace cada marcador con un valor aleatorio diferente y suficientemente largo. No comparta ni versione `.env`. La primera inicialización del volumen crea los usuarios y bases; cambiar contraseñas en `.env` después no cambia las del volumen existente.
+
+```powershell
+Copy-Item .env.example .env
+# Edite .env antes de continuar.
+docker compose up -d
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe backend/auth_service/manage.py migrate
+.\.venv\Scripts\python.exe backend/finance_service/manage.py migrate
+.\.venv\Scripts\python.exe backend/community_service/manage.py migrate
+```
+
+Abra tres terminales en la raíz para iniciar los servicios:
+
+```powershell
+.\.venv\Scripts\python.exe backend/auth_service/manage.py runserver 127.0.0.1:18001
+.\.venv\Scripts\python.exe backend/finance_service/manage.py runserver 127.0.0.1:18002
+.\.venv\Scripts\python.exe backend/community_service/manage.py runserver 127.0.0.1:18003
+```
+
+En otra terminal:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev -- --host localhost --port 5173 --strictPort
+```
+
+Abra http://localhost:5173. Para otras direcciones, copie `frontend/.env.example` a `frontend/.env.local` y ajuste las URL públicas; configure también `DJANGO_CORS_ALLOWED_ORIGINS` en el `.env` raíz. Nunca incluya secretos en variables `VITE_`. Reinicie los servidores tras modificar variables.
+
+Para comprobar el frontend: `npm.cmd run build`, `npm.cmd exec tsc -- --noEmit -p tsconfig.app.json` y `npm.cmd run lint`. Los endpoints de salud están en `/health/` de cada servicio. PostgreSQL utiliza el volumen persistente `edificare_pgdata`; no lo elimine si desea conservar los datos.

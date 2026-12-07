@@ -1,0 +1,30 @@
+name: edificare
+services:
+  postgres:
+    image: postgres:15
+    container_name: edificare-postgres
+    environment:
+      POSTGRES_USER: edificare_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Configure AUTH_DB_PASSWORD}
+      FINANCE_DB_PASSWORD: ${FINANCE_DB_PASSWORD:?Configure FINANCE_DB_PASSWORD}
+      COMMUNITY_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD:?Configure COMMUNITY_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - edificare_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sh:/docker-entrypoint-initdb.d/10-edificare.sh:ro
+    networks:
+      - edificare_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edificare_admin -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+volumes:
+  edificare_pgdata:
+    name: edificare_pgdata
+networks:
+  edificare_network:
+    name: edificare_network
