@@ -29,9 +29,11 @@ El access dura 5 minutos y el refresh 8 horas. Revocar el refresh no invalida un
 
 El límite de login es 5 intentos por minuto por IP mediante el caché local de Django; es una protección de desarrollo por proceso, no un límite distribuido ni resistente a ataques distribuidos. Para producción se requiere almacenamiento compartido y una política de límites reforzada.
 
-## Sesión React planificada
+## Sesión React
 
-La API actual devuelve el refresh en el cuerpo JSON y no instala cookies. Antes de integrar React en un despliegue real, implementar un backend de sesión que entregue refresh mediante cookie `HttpOnly`, `Secure`, `SameSite` apropiado y protección CSRF; conservar access solo en memoria y rotar el refresh. No guardar refresh en localStorage. Se requiere HTTPS, política de orígenes estricta y controles XSS. Este mecanismo aún no está implementado.
+La API JWT anterior continúa disponible para clientes existentes. Para el navegador se usan `/api/session/csrf/`, `login/`, `refresh/` y `logout/`: el refresh se guarda en cookie HttpOnly con ruta restringida y SameSite=Lax; las operaciones POST exigen CSRF y los orígenes permitidos son explícitos. El access se conserva solo en memoria. Al recargar, React obtiene un CSRF nuevo y renueva la sesión; las renovaciones concurrentes en una misma pestaña comparten una promesa. Cerrar sesión revoca el refresh. No se utilizan localStorage ni sessionStorage.
+
+En desarrollo la URL del frontend debe ser `http://localhost:5173` y la de Auth `http://localhost:18001`, para compartir sitio de cookies. En el `.env` local se usa `AUTH_COOKIE_SECURE=false` para HTTP; el valor predeterminado es true. En producción se requiere HTTPS, `AUTH_COOKIE_SECURE=true`, configuración explícita de orígenes y controles XSS. La coordinación entre pestañas distintas no está implementada; la rotación simultánea en varias pestañas puede forzar un nuevo inicio de sesión.
 
 ## Limitación de asignaciones
 

@@ -1,6 +1,30 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { SesionProvider, useSesion } from './context/SesionContext'
 import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { PanelLayout } from './layouts/PanelLayout'
+import { PanelPage } from './pages/PanelPage'
+import type { Rol } from './services/sesion'
+
+function Protegida({ rol }: { rol: Rol }) {
+  const { usuario, cargando } = useSesion()
+  if (cargando) return <p className="p-8 text-slate-600">Comprobando sesión…</p>
+  if (!usuario) return <Navigate to="/login" replace />
+  if (usuario.rol !== rol) return <Navigate to="/acceso-denegado" replace />
+  return <Outlet />
+}
+
+function AccesoDenegado() {
+  const { usuario } = useSesion()
+  return <main className="mx-auto max-w-lg p-10"><h1 className="text-2xl font-bold text-[#102440]">Acceso denegado</h1><p className="mt-4 text-slate-600">Tu cuenta no tiene acceso a esta sección.</p><a className="mt-6 inline-block text-emerald-700 underline" href={usuario?.rol === 'ADMIN_EDIFICIO' ? '/admin' : usuario ? '/residente' : '/login'}>Volver a mi espacio</a></main>
+}
 
 export default function App() {
-  return <BrowserRouter><Routes><Route path="/" element={<HomePage />} /></Routes></BrowserRouter>
+  return <BrowserRouter><SesionProvider><Routes>
+    <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} />
+    <Route path="/acceso-denegado" element={<AccesoDenegado />} />
+    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} />{['departamentos','gastos','cuotas','pagos','balance','areas','comunicados','usuarios'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
+    <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} />{['recibos','pagos','balance','reservas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes></SesionProvider></BrowserRouter>
 }

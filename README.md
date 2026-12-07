@@ -37,4 +37,6 @@ npm.cmd run dev -- --host localhost --port 5173 --strictPort
 
 Abra http://localhost:5173. Para otras direcciones, copie `frontend/.env.example` a `frontend/.env.local` y ajuste las URL públicas; configure también `DJANGO_CORS_ALLOWED_ORIGINS` en el `.env` raíz. Nunca incluya secretos en variables `VITE_`. Reinicie los servidores tras modificar variables.
 
+El inicio de sesión está en http://localhost:5173/login. Para desarrollo HTTP, configure `AUTH_COOKIE_SECURE=false` en el `.env` local y mantenga `localhost` tanto para el navegador como para Auth. En producción use HTTPS y `AUTH_COOKIE_SECURE=true`. Las cuentas ficticias y su configuración se describen en [autenticación](docs/autenticacion.md).
+
 Para comprobar el frontend: `npm.cmd run build`, `npm.cmd exec tsc -- --noEmit -p tsconfig.app.json` y `npm.cmd run lint`. Los endpoints de salud están en `/health/` de cada servicio. PostgreSQL utiliza el volumen persistente `edificare_pgdata`; no lo elimine si desea conservar los datos.

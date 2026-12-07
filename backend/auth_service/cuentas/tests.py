@@ -117,3 +117,22 @@ class AutenticacionTests(TestCase):
             call_command('crear_usuarios_demo', stdout=StringIO())
         self.assertEqual(get_user_model().objects.count(), count)
         self.assertTrue(get_user_model().objects.filter(email='residente2@example.com').exists())
+
+    def test_sesion_cookie_csrf_rotacion_y_cierre(self):
+        client = APIClient(enforce_csrf_checks=True)
+        credentials = {'correo': 'admin@example.com', 'password': 'Clave-segura-123'}
+        self.assertEqual(client.post('/api/session/login/', credentials, format='json').status_code, 403)
+        csrf = client.get('/api/session/csrf/').data['csrfToken']
+        headers = {'HTTP_X_CSRFTOKEN': csrf}
+        login = client.post('/api/session/login/', credentials, format='json', **headers)
+        self.assertEqual(login.status_code, 200)
+        self.assertNotIn('refresh', login.data)
+        self.assertTrue(login.cookies['edificare_refresh']['httponly'])
+        original = login.cookies['edificare_refresh'].value
+        refresh = client.post('/api/session/refresh/', {}, format='json', **headers)
+        self.assertEqual(refresh.status_code, 200)
+        self.assertNotEqual(original, refresh.cookies['edificare_refresh'].value)
+        rotated = refresh.cookies['edificare_refresh'].value
+        self.assertEqual(client.post('/api/session/logout/', {}, format='json', **headers).status_code, 204)
+        client.cookies['edificare_refresh'] = rotated
+        self.assertEqual(client.post('/api/session/refresh/', {}, format='json', **headers).status_code, 401)

@@ -19,6 +19,7 @@ from django.urls import path
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
 from cuentas import views
+from cuentas import sesion
 
 
 def health(request):
@@ -39,4 +40,8 @@ urlpatterns = [
     path('api/auth/me/', views.MeView.as_view()),
     path('api/auth/users/', views.UsersView.as_view()),
     path('api/auth/users/<int:pk>/', views.UserDetailView.as_view()),
+    path('api/session/csrf/', sesion.CsrfView.as_view()),
+    path('api/session/login/', sesion.SessionLoginView.as_view()),
+    path('api/session/refresh/', sesion.SessionRefreshView.as_view()),
+    path('api/session/logout/', sesion.SessionLogoutView.as_view()),
 ]
