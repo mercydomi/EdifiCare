@@ -18,4 +18,4 @@
 
 ## Estado
 
-Implementados: infraestructura PostgreSQL, configuración Django y salud conectada a base de datos, frontend provisional con estados reales. Planificados: identidad, autorización, cuotas, pagos, balance, reservas y comunicados.
+Implementados: infraestructura PostgreSQL, autenticación, autorización, edificios, departamentos, gastos, cuotas, pagos, balance, áreas, reservas y comunicados. Pendientes: cierre definitivo, preparación de producción y revisión visual completa.

@@ -2,7 +2,7 @@
 
 Proyecto universitario para administrar edificios, cuotas de mantenimiento y áreas comunes. La arquitectura separa tres proyectos Django: Auth, Finance y Community; React consume sus API y cada servicio usa una base PostgreSQL independiente.
 
-La infraestructura y una pantalla de conectividad están implementadas. Autenticación, cuotas, pagos, reservas y comunicados están planificados; consulte [el plan](docs/plan_desarrollo.md).
+Están implementadas la autenticación, el catálogo de edificios, gastos, cuotas, pagos, balance y los módulos de reservas y comunicados. El cierre definitivo y el despliegue de producción siguen pendientes; consulte [el plan](docs/plan_desarrollo.md).
 
 ## Inicio local en Windows
 
@@ -40,5 +40,7 @@ Abra http://localhost:5173. Para otras direcciones, copie `frontend/.env.example
 El inicio de sesión está en http://localhost:5173/login. Para desarrollo HTTP, configure `AUTH_COOKIE_SECURE=false` en el `.env` local y mantenga `localhost` tanto para el navegador como para Auth. En producción use HTTPS y `AUTH_COOKIE_SECURE=true`. Las cuentas ficticias y su configuración se describen en [autenticación](docs/autenticacion.md).
 
 Los módulos de gastos, cuotas, pagos y balance consultan Finance. El registro de pagos no integra pasarelas: un administrador valida operaciones realizadas externamente. El periodo de demostración 12/2026 se prepara en borrador mediante `python backend/finance_service/manage.py crear_gastos_demo`; no genera cuotas automáticamente. Los periodos técnicos de pruebas se excluyen de la operación normal. Más detalles en [API financiera](docs/api_finanzas.md).
+
+Para preparar áreas y comunicados ficticios ejecute `.\.venv\Scripts\python.exe backend/community_service/manage.py crear_comunidad_demo`. El comando no sobreescribe registros existentes. Sus identificadores de usuario predeterminados corresponden a los usuarios de demostración locales; consulte [API de comunidad](docs/api_comunidad.md) para ajustarlos.
 
 Para comprobar el frontend: `npm.cmd run build`, `npm.cmd exec tsc -- --noEmit -p tsconfig.app.json` y `npm.cmd run lint`. Los endpoints de salud están en `/health/` de cada servicio. PostgreSQL utiliza el volumen persistente `edificare_pgdata`; no lo elimine si desea conservar los datos.
