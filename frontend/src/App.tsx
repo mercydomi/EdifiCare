@@ -4,6 +4,8 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { PanelLayout } from './layouts/PanelLayout'
 import { PanelPage } from './pages/PanelPage'
+import { DepartamentosPage } from './pages/DepartamentosPage'
+import { UsuariosPage } from './pages/UsuariosPage'
 import type { Rol } from './services/sesion'
 
 function Protegida({ rol }: { rol: Rol }) {
@@ -23,7 +25,7 @@ export default function App() {
   return <BrowserRouter><SesionProvider><Routes>
     <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} />
     <Route path="/acceso-denegado" element={<AccesoDenegado />} />
-    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} />{['departamentos','gastos','cuotas','pagos','balance','areas','comunicados','usuarios'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
+    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="departamentos" element={<DepartamentosPage />} /><Route path="usuarios" element={<UsuariosPage />} />{['gastos','cuotas','pagos','balance','areas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
     <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} />{['recibos','pagos','balance','reservas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></SesionProvider></BrowserRouter>

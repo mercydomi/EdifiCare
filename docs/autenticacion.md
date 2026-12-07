@@ -1,6 +1,6 @@
 # Autenticación de Auth
 
-Auth conserva `auth.User` de Django y su hash de contraseña; `Perfil` añade rol y UUID externos. El índice PostgreSQL sobre `lower(email)` impide correos duplicados no vacíos. Login acepta correo y contraseña y rechaza usuarios inactivos. Solo un ADMIN_EDIFICIO puede listar usuarios y modificar nombre, apellido o estado de residentes de su edificio. La creación pública está suspendida hasta verificar la pertenencia del departamento; las asignaciones no se modifican mediante PATCH.
+Auth conserva `auth.User` de Django y su hash de contraseña; `Perfil` añade rol y UUID externos. El índice PostgreSQL sobre `lower(email)` impide correos duplicados no vacíos. Login acepta correo y contraseña y rechaza usuarios inactivos. Solo un ADMIN_EDIFICIO puede listar usuarios, crear residentes con departamento validado y modificar nombre, apellido o estado de residentes de su edificio. Las asignaciones no se modifican mediante PATCH.
 
 ## Preparación local
 
@@ -20,7 +20,7 @@ Los generadores fallan si su archivo ya existe y no deben repetirse sobre creden
 - `POST /api/auth/refresh/`: recibe refresh; devuelve nuevo access y nuevo refresh, y revoca el anterior.
 - `POST /api/auth/logout/`: requiere access Bearer y refresh del mismo usuario; lo revoca.
 - `GET /api/auth/me/`: devuelve el perfil propio.
-- `GET /api/auth/users/`: solo administrador del edificio. `POST /api/auth/users/`: devuelve 503 para administradores mientras no exista validación de departamento y 403 para residentes.
+- `GET /api/auth/users/` y `POST /api/auth/users/`: solo administrador del edificio. La creación valida el departamento en Finance y falla cerrada ante indisponibilidad.
 - `PATCH /api/auth/users/{id}/`: solo administrador del mismo edificio y solo nombres, apellidos o activo de residentes.
 
 RS256 firma con clave privada solo en Auth. Finance y Community usan únicamente la clave pública y comprueban firma, algoritmo, issuer `edificare-auth`, audiencia `edificare`, expiración y tipo access; rechazan refresh. Después consultan `/api/auth/me/` en cada solicitud para obtener identidad, estado, rol y ámbito vigentes, sin copiar usuarios. Fallan cerrados si Auth no responde. Configure `AUTH_PUBLIC_KEY_PATH` y `AUTH_USERINFO_URL` para cada despliegue; en desarrollo apuntan respectivamente a la clave pública local y a Auth en localhost. Nunca distribuya la clave privada. En producción use transporte autenticado y cifrado entre servicios, con URL y certificados controlados.
@@ -37,9 +37,9 @@ En desarrollo la URL del frontend debe ser `http://localhost:5173` y la de Auth 
 
 ## Limitación de asignaciones
 
-Finance todavía no ofrece el catálogo de departamentos: Auth rechaza cualquier creación pública que requiera una asignación hasta contar con validación real. Las cuentas de demostración preexistentes se conservan.
+Finance ofrece un catálogo de departamentos. Auth consulta Finance antes de crear un residente y conserva las cuentas de demostración existentes.
 
-Contrato propuesto, aún no implementado: Auth consultará a Finance mediante autenticación entre servicios `GET /api/interno/edificios/{edificio_uuid}/departamentos/{departamento_uuid}/`. Finance responderá 200 solo si el departamento existe, pertenece al edificio y está activo; 404 si no cumple y 503 ante indisponibilidad. Auth verificará además que el administrador pertenezca al edificio, y rechazará la asignación ante 404, 503, timeout o respuesta no verificable. El canal deberá usar autenticación de servicio y TLS, no confiar en parámetros de un cliente.
+Contrato interno: Auth consulta `GET /api/interno/edificios/{edificio_uuid}/departamentos/{departamento_uuid}/` con `X-Internal-Token`, definido por `FINANCE_INTERNAL_TOKEN` en el entorno de ambos servicios. Finance responde 200 solo si el departamento y edificio están activos y corresponden; 404 si no, y 403 sin credencial. Auth fija el edificio desde el perfil autenticado, responde 400 para asignaciones inexistentes y 503 ante errores o timeout. La comunicación local usa HTTP en localhost: para producción se requiere TLS autenticado, almacenamiento seguro y rotación del secreto. La comprobación y la creación viven en bases distintas y no son una transacción distribuida: debe resolverse la carrera con una desactivación concurrente antes de un despliegue real.
 
 ## Permisos en servicios
 

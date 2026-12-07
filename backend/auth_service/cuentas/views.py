@@ -10,6 +10,10 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+from django.conf import settings
+import os
 
 from .models import Perfil
 
@@ -113,7 +117,37 @@ class UsersView(APIView):
         admin = admin_perfil(request.user)
         if not admin:
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
-        return Response({'detalle': 'La creación está suspendida hasta verificar el departamento en Finance.'}, status=503)
+        permitidos = {'correo', 'password', 'nombres', 'apellidos', 'departamento_id'}
+        if set(request.data) - permitidos:
+            return Response({'detalle': 'No se permite modificar roles ni edificios.'}, status=400)
+        serializer = CrearUsuarioSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        token = os.getenv('FINANCE_INTERNAL_TOKEN', '')
+        if not token:
+            return Response({'detalle': 'Validación de departamentos no disponible.'}, status=503)
+        base = os.getenv('FINANCE_INTERNAL_URL', 'http://127.0.0.1:18002').rstrip('/')
+        url = f"{base}/api/interno/edificios/{admin.edificio_id}/departamentos/{data['departamento_id']}/"
+        try:
+            req = Request(url, headers={'X-Internal-Token': token})
+            with urlopen(req, timeout=3) as response:
+                if response.status != 200:
+                    raise ValueError('Respuesta inválida')
+        except HTTPError as exc:
+            if exc.code == 404:
+                return Response({'departamento_id': ['El departamento no está disponible en su edificio.']}, status=400)
+            return Response({'detalle': 'Validación de departamentos no disponible.'}, status=503)
+        except (URLError, OSError, ValueError):
+            return Response({'detalle': 'Validación de departamentos no disponible.'}, status=503)
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(username=data['correo'], email=data['correo'], password=data['password'],
+                                                first_name=data['nombres'], last_name=data['apellidos'])
+                Perfil.objects.create(usuario=user, rol=Perfil.Rol.RESIDENTE, edificio_id=admin.edificio_id,
+                                      departamento_id=data['departamento_id'])
+        except IntegrityError:
+            return Response({'detalle': 'No se pudo crear el usuario; verifique el correo.'}, status=400)
+        return Response(datos_usuario(user), status=201)
 
 
 class UserDetailView(APIView):

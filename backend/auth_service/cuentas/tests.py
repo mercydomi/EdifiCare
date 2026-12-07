@@ -100,7 +100,9 @@ class AutenticacionTests(TestCase):
         self.autenticar(self.admin)
         data = {'correo': 'nuevo@example.com', 'password': 'Una-clave-muy-segura-123',
                 'nombres': 'Ana', 'apellidos': 'Quispe', 'departamento_id': str(UUID(int=103))}
-        self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 503)
+        from urllib.error import URLError
+        with patch('cuentas.views.urlopen', side_effect=URLError('no disponible')):
+            self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 503)
         self.assertFalse(get_user_model().objects.filter(email='nuevo@example.com').exists())
 
     def test_limite_login(self):
@@ -136,3 +138,18 @@ class AutenticacionTests(TestCase):
         self.assertEqual(client.post('/api/session/logout/', {}, format='json', **headers).status_code, 204)
         client.cookies['edificare_refresh'] = rotated
         self.assertEqual(client.post('/api/session/refresh/', {}, format='json', **headers).status_code, 401)
+
+    def test_asignacion_valida_y_rechazo_ajeno(self):
+        from unittest.mock import MagicMock
+        from urllib.error import HTTPError
+        self.autenticar(self.admin)
+        data = {'correo': 'nuevo@example.com', 'password': 'Una-clave-muy-segura-123',
+                'nombres': 'Ana', 'apellidos': 'Quispe', 'departamento_id': str(UUID(int=103))}
+        response = MagicMock()
+        response.__enter__.return_value.status = 200
+        with patch('cuentas.views.urlopen', return_value=response):
+            self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 201)
+        data['correo'] = 'otro2@example.com'
+        with patch('cuentas.views.urlopen', side_effect=HTTPError('http://finance', 404, 'No existe', {}, None)):
+            self.assertEqual(self.client.post('/api/auth/users/', data, format='json').status_code, 400)
+        self.assertFalse(get_user_model().objects.filter(email='otro2@example.com').exists())

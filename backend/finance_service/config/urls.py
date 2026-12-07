@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
 from seguridad.vistas import VerificarIdentidad, VerificarAdministrador, VerificarAmbito
@@ -31,6 +31,7 @@ def health(request):
     return JsonResponse({"estado": "ok", "base_datos": "conectada"})
 
 urlpatterns = [
+    path('api/', include('inmuebles.urls')),
     path('health/', health),
     path('api/verificacion/identidad/', VerificarIdentidad.as_view()),
     path('api/verificacion/administrador/', VerificarAdministrador.as_view()),

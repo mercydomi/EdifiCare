@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
+    'inmuebles',
 ]
 
 MIDDLEWARE = [
@@ -142,3 +143,8 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ('seguridad.autenticacion.AutenticacionJWTExterna',),
     'DEFAULT_PERMISSION_CLASSES': ('seguridad.permisos.UsuarioAutenticado',),
 }
+
+if 'test' in sys.argv and os.getenv('FINANCE_TEST_DATABASE'):
+    DATABASES['default']['USER'] = 'edificare_admin'
+    DATABASES['default']['PASSWORD'] = os.environ['POSTGRES_PASSWORD']
+    DATABASES['default']['TEST'] = {'NAME': os.environ['FINANCE_TEST_DATABASE']}
