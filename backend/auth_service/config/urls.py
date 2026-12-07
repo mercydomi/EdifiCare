@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
+from cuentas import views
 
 
 def health(request):
@@ -32,4 +33,10 @@ def health(request):
 urlpatterns = [
     path('health/', health),
     path('admin/', admin.site.urls),
+    path('api/auth/login/', views.LoginView.as_view()),
+    path('api/auth/refresh/', views.RefreshView.as_view()),
+    path('api/auth/logout/', views.LogoutView.as_view()),
+    path('api/auth/me/', views.MeView.as_view()),
+    path('api/auth/users/', views.UsersView.as_view()),
+    path('api/auth/users/<int:pk>/', views.UserDetailView.as_view()),
 ]

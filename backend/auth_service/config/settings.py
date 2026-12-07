@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
+    'cuentas',
+    'rest_framework_simplejwt.token_blacklist',
 ]
 
 MIDDLEWARE = [
@@ -133,3 +135,37 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+from datetime import timedelta
+from django.core.exceptions import ImproperlyConfigured
+
+_keys = BASE_DIR / 'keys'
+_private = _keys / 'auth_private.pem'
+_public = _keys / 'auth_public.pem'
+if not _private.exists() or not _public.exists():
+    raise ImproperlyConfigured("Faltan claves JWT de desarrollo; consulte docs/autenticacion.md")
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ('rest_framework_simplejwt.authentication.JWTAuthentication',),
+    'DEFAULT_PERMISSION_CLASSES': ('rest_framework.permissions.IsAuthenticated',),
+    'DEFAULT_THROTTLE_RATES': {'login': '5/min'},
+}
+SIMPLE_JWT = {
+    'ALGORITHM': 'RS256',
+    'SIGNING_KEY': _private.read_text(encoding='utf-8'),
+    'VERIFYING_KEY': _public.read_text(encoding='utf-8'),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
+    'REFRESH_TOKEN_LIFETIME': timedelta(hours=8),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'UPDATE_LAST_LOGIN': False,
+    'ISSUER': 'edificare-auth',
+    'AUDIENCE': 'edificare',
+}
+
+# Solo para pruebas: una base temporal exclusiva, creada por el usuario administrador local.
+import sys
+if 'test' in sys.argv and os.getenv('AUTH_TEST_DATABASE'):
+    DATABASES['default']['USER'] = 'edificare_admin'
+    DATABASES['default']['PASSWORD'] = os.environ['POSTGRES_PASSWORD']
+    DATABASES['default']['TEST'] = {'NAME': os.environ['AUTH_TEST_DATABASE']}
