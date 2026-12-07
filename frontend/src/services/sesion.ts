@@ -8,6 +8,20 @@ const auth = axios.create({ baseURL: import.meta.env.VITE_AUTH_API_URL || 'http:
 let access: string | null = null
 let csrf: string | null = null
 let renovacion: Promise<string> | null = null
+const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('edificare-sesion') : null
+
+// La cookie de renovación se comparte entre pestañas; su rotación debe serializarse.
+function conBloqueo<T>(operacion: () => Promise<T>): Promise<T> {
+  return navigator.locks ? navigator.locks.request('edificare-sesion', operacion) : operacion()
+}
+
+export function alCerrarSesionEnOtraPestana(callback: () => void): () => void {
+  const recibir = (evento: MessageEvent) => {
+    if (evento.data === 'salir' || evento.data === 'cambio') { access = null; callback() }
+  }
+  canal?.addEventListener('message', recibir)
+  return () => canal?.removeEventListener('message', recibir)
+}
 
 export async function solicitar<T>(baseURL: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, data?: unknown): Promise<T> {
   if (!access) await renovarSesion()
@@ -26,19 +40,22 @@ async function csrfToken() {
 }
 
 export async function iniciarSesion(correo: string, password: string): Promise<Usuario> {
-  const token = await csrfToken()
-  const respuesta = await auth.post<{ access: string; usuario: Usuario }>('/api/session/login/', { correo, password }, { headers: { 'X-CSRFToken': token } })
-  access = respuesta.data.access
-  return respuesta.data.usuario
+  return conBloqueo(async () => {
+    const token = await csrfToken()
+    const respuesta = await auth.post<{ access: string; usuario: Usuario }>('/api/session/login/', { correo, password }, { headers: { 'X-CSRFToken': token } })
+    access = respuesta.data.access
+    canal?.postMessage('cambio')
+    return respuesta.data.usuario
+  })
 }
 
 export function renovarSesion(): Promise<string> {
-  if (!renovacion) renovacion = (async () => {
+  if (!renovacion) renovacion = conBloqueo(async () => {
     const token = await csrfToken()
     const respuesta = await auth.post<{ access: string }>('/api/session/refresh/', {}, { headers: { 'X-CSRFToken': token } })
     access = respuesta.data.access
     return access
-  })().finally(() => { renovacion = null })
+  }).finally(() => { renovacion = null })
   return renovacion
 }
 
@@ -55,7 +72,9 @@ export async function perfil(): Promise<Usuario> {
 
 export async function cerrarSesion() {
   try {
-    const token = await csrfToken()
-    await auth.post('/api/session/logout/', {}, { headers: { 'X-CSRFToken': token } })
-  } finally { access = null }
+    await conBloqueo(async () => {
+      const token = await csrfToken()
+      await auth.post('/api/session/logout/', {}, { headers: { 'X-CSRFToken': token } })
+    })
+  } finally { access = null; canal?.postMessage('salir') }
 }
