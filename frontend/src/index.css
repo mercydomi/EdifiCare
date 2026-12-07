@@ -1,6 +1,20 @@
 @import "tailwindcss";
 
+@layer base {
+  *, ::before, ::after { border-color: #e2e8f0; }
+}
 :root { font-family: Inter, system-ui, -apple-system, sans-serif; color: #14243b; background: #f4f7fa; font-synthesis: none; }
 body { margin: 0; min-width: 320px; }
 button { font: inherit; cursor: pointer; }
-button:focus-visible { outline: 3px solid #10b981; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+:focus-visible { outline: 3px solid #059669; outline-offset: 3px; }
+input, select, textarea { max-width: 100%; color: #14243b; }
+summary { cursor: pointer; }
+@layer components {
+  .ec-card { @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm; }
+  .ec-button { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#102440] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1b395f] disabled:opacity-50; }
+  .ec-field { @apply min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-600; }
+  .ec-table { @apply w-full text-left text-sm; }
+  .ec-table th { @apply bg-slate-50 px-4 py-3 font-semibold text-slate-600; }
+  .ec-table td { @apply border-t border-slate-100 px-4 py-3 align-top; }
+}

@@ -4,6 +4,7 @@ import { Navigate } from 'react-router-dom'
 import { Building2, Eye, EyeOff, ShieldCheck, ArrowRight } from 'lucide-react'
 import axios from 'axios'
 import { useSesion } from '../context/SesionContext'
+import { mensajeError } from '../utils/errores'
 
 export function LoginPage() {
   const { usuario, entrar, expirada } = useSesion()
@@ -18,7 +19,7 @@ export function LoginPage() {
     if (!correo.trim() || !password) { setError('Ingresa tu correo y contraseña.'); return }
     setError(''); setCargando(true)
     try { await entrar(correo.trim(), password) }
-    catch (err) { setError(axios.isAxiosError(err) && err.response?.status === 401 ? 'Correo o contraseña incorrectos.' : 'No pudimos iniciar sesión. Inténtalo nuevamente.') }
+    catch (err) { setError(axios.isAxiosError(err) && err.response?.status === 401 ? 'Correo o contraseña incorrectos.' : axios.isAxiosError(err)&&err.response?.status===429 ? 'Demasiados intentos. Espera un momento antes de volver a intentarlo.' : mensajeError(err, 'No pudimos iniciar sesión. Inténtalo nuevamente.')) }
     finally { setCargando(false) }
   }
   return <main className="min-h-screen bg-[#f4f7fa] lg:grid lg:grid-cols-2">

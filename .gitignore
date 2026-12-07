@@ -13,6 +13,8 @@ __pycache__/
 .ruff_cache/
 .coverage
 coverage/
+frontend/test-results/
+frontend/playwright-report/
 *.sqlite3
 .DS_Store
 Thumbs.db
