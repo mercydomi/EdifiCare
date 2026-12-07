@@ -8,4 +8,4 @@
 - Las reservas confirmadas de una misma área no pueden solaparse. La comprobación y creación deben ser atómicas; se propone una restricción de exclusión PostgreSQL.
 - Solo administradores autorizados publican comunicados. Datos personales se recopilan al mínimo, se protegen mediante controles de acceso y no se incluyen en registros innecesarios.
 
-Estas reglas están planificadas; aún no hay lógica financiera, autorización ni reservas implementadas.
+El prorrateo, la generación de cuotas y la autorización por edificio y departamento están implementados. Los pagos, balances de caja, cierre definitivo y reservas siguen pendientes.

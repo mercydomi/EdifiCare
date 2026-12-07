@@ -6,6 +6,9 @@ import { PanelLayout } from './layouts/PanelLayout'
 import { PanelPage } from './pages/PanelPage'
 import { DepartamentosPage } from './pages/DepartamentosPage'
 import { UsuariosPage } from './pages/UsuariosPage'
+import { GastosPage } from './pages/GastosPage'
+import { CuotasPage } from './pages/CuotasPage'
+import { RecibosPage } from './pages/RecibosPage'
 import type { Rol } from './services/sesion'
 
 function Protegida({ rol }: { rol: Rol }) {
@@ -25,8 +28,8 @@ export default function App() {
   return <BrowserRouter><SesionProvider><Routes>
     <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} />
     <Route path="/acceso-denegado" element={<AccesoDenegado />} />
-    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="departamentos" element={<DepartamentosPage />} /><Route path="usuarios" element={<UsuariosPage />} />{['gastos','cuotas','pagos','balance','areas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
-    <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} />{['recibos','pagos','balance','reservas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
+    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="departamentos" element={<DepartamentosPage />} /><Route path="usuarios" element={<UsuariosPage />} /><Route path="gastos" element={<GastosPage />} /><Route path="cuotas" element={<CuotasPage />} />{['pagos','balance','areas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
+    <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="recibos" element={<RecibosPage />} />{['pagos','balance','reservas','comunicados'].map(ruta => <Route key={ruta} path={ruta} element={<PanelPage />} />)}</Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></SesionProvider></BrowserRouter>
 }

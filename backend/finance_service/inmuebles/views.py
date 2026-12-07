@@ -26,7 +26,9 @@ class EdificioView(generics.RetrieveUpdateAPIView):
     def update(self, request, *args, **kwargs):
         if request.user.rol != 'ADMIN_EDIFICIO':
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
-        return super().update(request, *args, **kwargs)
+        with transaction.atomic():
+            Edificio.objects.select_for_update().get(pk=request.user.edificio_id)
+            return super().update(request, *args, **kwargs)
 
 class DepartamentosView(generics.ListCreateAPIView):
     serializer_class = DepartamentoSerializer
@@ -55,6 +57,7 @@ class DepartamentosView(generics.ListCreateAPIView):
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
         try:
             with transaction.atomic():
+                Edificio.objects.select_for_update().get(pk=request.user.edificio_id)
                 return super().create(request, *args, **kwargs)
         except IntegrityError:
             return Response({'detalle': 'El departamento ya existe o los datos son inválidos.'}, status=400)
@@ -76,6 +79,7 @@ class DepartamentoDetalleView(generics.RetrieveUpdateAPIView):
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
         try:
             with transaction.atomic():
+                Edificio.objects.select_for_update().get(pk=request.user.edificio_id)
                 return super().update(request, *args, **kwargs)
         except IntegrityError:
             return Response({'detalle': 'El departamento ya existe o los datos son inválidos.'}, status=400)

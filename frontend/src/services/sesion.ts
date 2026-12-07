@@ -9,7 +9,7 @@ let access: string | null = null
 let csrf: string | null = null
 let renovacion: Promise<string> | null = null
 
-export async function solicitar<T>(baseURL: string, method: 'GET' | 'POST' | 'PATCH', url: string, data?: unknown): Promise<T> {
+export async function solicitar<T>(baseURL: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, data?: unknown): Promise<T> {
   if (!access) await renovarSesion()
   try {
     return (await axios.request<T>({ baseURL, method, url, data, timeout: 8000, headers: { Authorization: `Bearer ${access}` } })).data
