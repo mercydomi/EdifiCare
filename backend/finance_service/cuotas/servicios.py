@@ -10,7 +10,7 @@ from .models import Cuota, PeriodoMensual
 def prorratear(edificio_id, periodo_id, generar=False):
     # Orden global: edificio, periodo, departamentos. También lo usan las escrituras.
     Edificio.objects.select_for_update().get(pk=edificio_id)
-    periodo = PeriodoMensual.objects.select_for_update().filter(pk=periodo_id, edificio_id=edificio_id).first()
+    periodo = PeriodoMensual.objects.select_for_update().filter(pk=periodo_id, edificio_id=edificio_id, tecnico=False).first()
     if periodo is None:
         raise ValidationError('Periodo no encontrado.')
     if periodo.estado != PeriodoMensual.Estado.BORRADOR:

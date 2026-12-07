@@ -19,6 +19,7 @@ class PeriodoMensual(models.Model):
     creado = models.DateTimeField(auto_now_add=True)
     generado = models.DateTimeField(null=True, blank=True)
     administrador_id = models.PositiveBigIntegerField()
+    tecnico = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['-anio', '-mes']

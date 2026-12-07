@@ -8,4 +8,4 @@
 - Las reservas confirmadas de una misma área no pueden solaparse. La comprobación y creación deben ser atómicas; se propone una restricción de exclusión PostgreSQL.
 - Solo administradores autorizados publican comunicados. Datos personales se recopilan al mínimo, se protegen mediante controles de acceso y no se incluyen en registros innecesarios.
 
-El prorrateo, la generación de cuotas y la autorización por edificio y departamento están implementados. Los pagos, balances de caja, cierre definitivo y reservas siguen pendientes.
+El prorrateo, la generación de cuotas, el registro y validación de pagos y el balance por periodo están implementados. Los pagos pendientes y rechazados no son ingresos; al validar se bloquea el edificio y la cuota, se impide superar su saldo y se actualiza su estado. El vencimiento es independiente del estado parcial. El saldo de caja del periodo es ingresos validados menos gastos efectivamente pagados; no es saldo acumulado. El cierre definitivo y las reservas siguen pendientes.

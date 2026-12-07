@@ -33,6 +33,7 @@ def health(request):
 urlpatterns = [
     path('api/', include('inmuebles.urls')),
     path('api/', include('cuotas.urls')),
+    path('api/', include('pagos.urls')),
     path('health/', health),
     path('api/verificacion/identidad/', VerificarIdentidad.as_view()),
     path('api/verificacion/administrador/', VerificarAdministrador.as_view()),

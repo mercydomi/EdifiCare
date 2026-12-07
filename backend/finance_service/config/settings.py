@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'inmuebles',
     'cuotas',
+    'pagos',
 ]
 
 MIDDLEWARE = [
