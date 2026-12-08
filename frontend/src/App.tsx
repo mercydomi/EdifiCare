@@ -25,7 +25,7 @@ function Protegida({ rol }: { rol: Rol }) {
 
 function AccesoDenegado() {
   const { usuario } = useSesion()
-  return <main className="mx-auto max-w-lg p-10"><h1 className="text-2xl font-bold text-[#102440]">Acceso denegado</h1><p className="mt-4 text-slate-600">Tu cuenta no tiene acceso a esta sección.</p><a className="mt-6 inline-block text-emerald-700 underline" href={usuario?.rol === 'ADMIN_EDIFICIO' ? '/admin' : usuario ? '/residente' : '/login'}>Volver a mi espacio</a></main>
+  return <main className="mx-auto max-w-lg p-10"><h1 className="text-2xl font-bold text-[#005C44]">Acceso denegado</h1><p className="mt-4 text-slate-600">Tu cuenta no tiene acceso a esta sección.</p><a className="mt-6 inline-block text-emerald-700 underline" href={usuario?.rol === 'ADMIN_EDIFICIO' ? '/admin' : usuario ? '/residente' : '/login'}>Volver a mi espacio</a></main>
 }
 
 export default function App() {

@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 
 export function EncabezadoPagina({seccion,titulo,descripcion,accion}:{seccion:string;titulo:string;descripcion?:string;accion?:ReactNode}) {
-  return <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">{seccion}</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#102440] sm:text-4xl">{titulo}</h1>{descripcion&&<p className="mt-3 max-w-2xl leading-6 text-slate-600">{descripcion}</p>}</div>{accion}</header>
+  return <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">{seccion}</p><h1 className="mt-2 text-3xl font-bold tracking-tight text-[#005C44] sm:text-4xl">{titulo}</h1>{descripcion&&<p className="mt-3 max-w-2xl leading-6 text-slate-600">{descripcion}</p>}</div>{accion}</header>
 }
 export function Indicador({titulo,valor,detalle}:{titulo:string;valor:ReactNode;detalle?:string}) {
-  return <article className="ec-card"><p className="text-sm font-medium text-slate-600">{titulo}</p><p className="mt-3 break-words text-xl font-bold tracking-tight text-[#102440] sm:text-2xl">{valor}</p>{detalle&&<p className="mt-2 text-sm leading-5 text-slate-500">{detalle}</p>}</article>
+  return <article className="ec-card"><p className="text-sm font-medium text-slate-600">{titulo}</p><p className="mt-3 break-words text-xl font-bold tracking-tight text-[#005C44] sm:text-2xl">{valor}</p>{detalle&&<p className="mt-2 text-sm leading-5 text-slate-500">{detalle}</p>}</article>
 }
 const etiquetas:Record<string,string>={BORRADOR:'Borrador',GENERADO:'Generado',CERRADO:'Cerrado',PENDIENTE:'Pendiente',PENDIENTE_VALIDACION:'Por validar',PARCIAL:'Parcial',PAGADA:'Pagada',VALIDADO:'Validado',RECHAZADO:'Rechazado',RECHAZADA:'Rechazada',CONFIRMADA:'Confirmada',CANCELADA:'Cancelada',FINALIZADA:'Finalizada',PUBLICADO:'Publicado',ARCHIVADO:'Archivado'}
 export function Estado({valor}:{valor:string}) {
