@@ -31,7 +31,7 @@ export function LoginPage() {
   if (usuario) {
     return (
       <Navigate
-        to={usuario.rol === 'ADMIN_EDIFICIO'
+        to={usuario.rol === 'ADMIN_GENERAL' ? '/general' : usuario.rol === 'ADMIN_EDIFICIO'
           ? '/admin'
           : '/residente'}
         replace

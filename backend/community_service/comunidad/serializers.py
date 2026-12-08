@@ -30,7 +30,7 @@ class ReservaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reserva
         fields = '__all__'
-        read_only_fields = ['id', 'departamento_id', 'usuario_id', 'estado', 'administrador_id', 'motivo_resolucion', 'creado', 'modificado']
+        read_only_fields = ['id', 'departamento_id', 'usuario_id', 'estado', 'administrador_id', 'motivo_resolucion', 'creado', 'modificado', 'tarifa_aplicada']
 
 def validar_reserva(area, inicio, fin, asistentes):
     if not area.activo:

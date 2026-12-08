@@ -31,7 +31,7 @@ def datos_usuario(user):
     perfil = user.perfil
     return {'id': user.pk, 'correo': user.email, 'nombres': user.first_name,
             'apellidos': user.last_name, 'activo': user.is_active, 'rol': perfil.rol,
-            'edificio_id': str(perfil.edificio_id),
+            'edificio_id': str(perfil.edificio_id) if perfil.edificio_id else None,
             'departamento_id': str(perfil.departamento_id) if perfil.departamento_id else None}
 
 
@@ -107,6 +107,9 @@ class CrearUsuarioSerializer(serializers.Serializer):
 
 class UsersView(APIView):
     def get(self, request):
+        from .general import es_general, usuarios_general
+        if es_general(request.user):
+            return usuarios_general(request)
         admin = admin_perfil(request.user)
         if not admin:
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
@@ -114,6 +117,9 @@ class UsersView(APIView):
         return Response([datos_usuario(user) for user in users])
 
     def post(self, request):
+        from .general import es_general, usuarios_general
+        if es_general(request.user):
+            return usuarios_general(request)
         admin = admin_perfil(request.user)
         if not admin:
             return Response({'detalle': 'Operación no autorizada.'}, status=403)
@@ -152,6 +158,9 @@ class UsersView(APIView):
 
 class UserDetailView(APIView):
     def patch(self, request, pk):
+        from .general import es_general, editar_general
+        if es_general(request.user):
+            return editar_general(request, pk)
         admin = admin_perfil(request.user)
         if not admin:
             return Response({'detalle': 'Operación no autorizada.'}, status=403)

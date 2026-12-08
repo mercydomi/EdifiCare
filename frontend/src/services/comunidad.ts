@@ -1,8 +1,8 @@
 import { solicitar } from './sesion'
 const base=import.meta.env.VITE_COMMUNITY_API_URL||'http://127.0.0.1:18003'
 export interface Pagina<T>{count:number;next:string|null;previous:string|null;results:T[]}
-export interface Area{id:string;nombre:string;tipo:string;descripcion:string;capacidad:number;apertura:string;cierre:string;duracion_maxima_minutos:number;reglamento:string;activo:boolean}
-export interface Reserva{id:string;area:string;area_nombre:string;inicio:string;fin:string;motivo:string;asistentes:number;estado:string;motivo_resolucion:string}
+export interface Area{id:string;nombre:string;tipo:string;descripcion:string;capacidad:number;apertura:string;cierre:string;duracion_maxima_minutos:number;reglamento:string;activo:boolean;tarifa:string}
+export interface Reserva{id:string;area:string;area_nombre:string;inicio:string;fin:string;motivo:string;asistentes:number;estado:string;motivo_resolucion:string;tarifa_aplicada:string|null}
 export interface EventoReserva{accion:string;actor_id:number;rol:string;motivo:string;creado:string}
 export interface Intervalo{area_id:string;inicio:string;fin:string}
 export interface Comunicado{id:string;titulo:string;contenido:string;categoria:string;prioridad:string;estado:string;publicado:string|null;vigente_hasta:string|null;creado:string}

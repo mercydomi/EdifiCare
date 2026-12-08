@@ -2,6 +2,8 @@ import uuid
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateTimeRangeField, RangeOperators
 from django.db import models
+from django.core.validators import MinValueValidator
+from decimal import Decimal
 from django.db.models import F, Func, Q, Value
 from django.db.models.functions import Lower
 
@@ -21,6 +23,7 @@ class AreaComun(models.Model):
     cierre = models.TimeField()
     duracion_maxima_minutos = models.PositiveIntegerField()
     reglamento = models.TextField(blank=True)
+    tarifa = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"), validators=[MinValueValidator(Decimal("0.00"))])
     activo = models.BooleanField(default=True)
     creado = models.DateTimeField(auto_now_add=True)
     modificado = models.DateTimeField(auto_now=True)
@@ -29,6 +32,7 @@ class AreaComun(models.Model):
         constraints = [
             models.UniqueConstraint(Lower('nombre'), 'edificio_id', name='area_nombre_edificio_unico'),
             models.CheckConstraint(condition=Q(capacidad__gt=0), name='area_capacidad_positiva'),
+            models.CheckConstraint(condition=Q(tarifa__gte=0), name='area_tarifa_no_negativa'),
             models.CheckConstraint(condition=Q(duracion_maxima_minutos__gt=0), name='area_duracion_positiva'),
             models.CheckConstraint(condition=Q(apertura__lt=F('cierre')), name='area_horario_valido'),
         ]
@@ -48,6 +52,7 @@ class Reserva(models.Model):
     fin = models.DateTimeField()
     motivo = models.CharField(max_length=250)
     asistentes = models.PositiveIntegerField()
+    tarifa_aplicada = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(Decimal("0.00"))])
     estado = models.CharField(max_length=15, choices=Estado.choices, default=Estado.PENDIENTE)
     administrador_id = models.PositiveBigIntegerField(null=True, blank=True)
     motivo_resolucion = models.CharField(max_length=500, blank=True)
@@ -58,6 +63,7 @@ class Reserva(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(inicio__lt=F('fin')), name='reserva_inicio_antes_fin'),
             models.CheckConstraint(condition=Q(asistentes__gt=0), name='reserva_asistentes_positivos'),
+            models.CheckConstraint(condition=Q(tarifa_aplicada__isnull=True) | Q(tarifa_aplicada__gte=0), name='reserva_tarifa_no_negativa'),
             models.UniqueConstraint(fields=['area','usuario_id','inicio','fin'], condition=Q(estado__in=['PENDIENTE','CONFIRMADA']), name='reserva_solicitud_unica'),
             ExclusionConstraint(name='reserva_confirmada_sin_solape', expressions=[
                 ('area', RangeOperators.EQUAL),

@@ -18,7 +18,7 @@ def crear_reserva(user, data):
             if hay_solape(area, data['inicio'], data['fin']):
                 raise ValidationError('El horario ya está ocupado.')
             reserva = Reserva.objects.create(area=area, departamento_id=user.departamento_id, usuario_id=user.id,
-                                          inicio=data['inicio'], fin=data['fin'], asistentes=data['asistentes'], motivo=data['motivo'])
+                                          inicio=data['inicio'], fin=data['fin'], asistentes=data['asistentes'], motivo=data['motivo'], tarifa_aplicada=area.tarifa)
             EventoReserva.objects.create(reserva=reserva, accion='SOLICITAR', actor_id=user.id, rol=user.rol)
             return reserva
     except IntegrityError:

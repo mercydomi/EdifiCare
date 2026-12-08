@@ -10,7 +10,7 @@ export const brand = {
 
   images: {
     logo: "/images/fabre/logo-fabre.png",
-    portada: "/images/fabre/portada.jpg",
+    portada: "/images/fabre/portada.png",
     lumen: "/images/fabre/lumen-park.jpg",
     brindizi: "/images/fabre/brindizi.jpg",
     wabiSabi: "/images/fabre/wabi-sabi.jpg",

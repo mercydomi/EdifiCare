@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-export type Rol = 'ADMIN_EDIFICIO' | 'RESIDENTE'
+export type Rol = 'ADMIN_GENERAL' | 'ADMIN_EDIFICIO' | 'RESIDENTE'
 export interface Usuario { id: number; correo: string; nombres: string; apellidos: string; rol: Rol }
 
 // localhost mantiene las cookies same-site entre el frontend y Auth en desarrollo.
