@@ -13,6 +13,7 @@ import { RecibosPage } from './pages/RecibosPage'
 import { PagosPage } from './pages/PagosPage'
 import { BalancePage } from './pages/BalancePage'
 import { AreasPage } from './pages/AreasPage'
+import { ServiciosPage } from './pages/ServiciosPage'
 import { ComunicadosPage } from './pages/ComunicadosPage'
 import type { Rol } from './services/sesion'
 
@@ -33,8 +34,8 @@ export default function App() {
   return <BrowserRouter><SesionProvider><Routes>
     <Route path="/" element={<HomePage />} /><Route path="/login" element={<LoginPage />} />
     <Route path="/acceso-denegado" element={<AccesoDenegado />} />
-    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="departamentos" element={<DepartamentosPage />} /><Route path="usuarios" element={<UsuariosPage />} /><Route path="gastos" element={<GastosPage />} /><Route path="cuotas" element={<CuotasPage />} /><Route path="pagos" element={<PagosPage />} /><Route path="balance" element={<BalancePage />} /><Route path="areas" element={<AreasPage />} /><Route path="comunicados" element={<ComunicadosPage />} /></Route></Route>
-    <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="recibos" element={<RecibosPage />} /><Route path="pagos" element={<PagosPage />} /><Route path="balance" element={<BalancePage />} /><Route path="reservas" element={<AreasPage />} /><Route path="comunicados" element={<ComunicadosPage />} /></Route></Route>
+    <Route element={<Protegida rol="ADMIN_EDIFICIO" />}><Route path="/admin" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="departamentos" element={<DepartamentosPage />} /><Route path="usuarios" element={<UsuariosPage />} /><Route path="gastos" element={<GastosPage />} /><Route path="cuotas" element={<CuotasPage />} /><Route path="pagos" element={<PagosPage />} /><Route path="balance" element={<BalancePage />} /><Route path="areas" element={<AreasPage />} /><Route path="servicios" element={<ServiciosPage />} /><Route path="comunicados" element={<ComunicadosPage />} /></Route></Route>
+    <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="recibos" element={<RecibosPage />} /><Route path="pagos" element={<PagosPage />} /><Route path="balance" element={<BalancePage />} /><Route path="reservas" element={<AreasPage />} /><Route path="servicios" element={<ServiciosPage />} /><Route path="comunicados" element={<ComunicadosPage />} /></Route></Route>
     <Route element={<Protegida rol="ADMIN_GENERAL" />}><Route path="/general" element={<PanelLayout />}><Route index element={<GeneralPage />} /><Route path="usuarios" element={<GeneralPage />} /><Route path="balance" element={<GeneralPage />} /></Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
     

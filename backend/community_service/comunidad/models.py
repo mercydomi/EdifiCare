@@ -112,3 +112,34 @@ class Comunicado(models.Model):
     modificado = models.DateTimeField(auto_now=True)
     class Meta:
         ordering = ['-creado', 'id']
+
+
+class ServicioAdicional(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edificio_id = models.UUIDField(db_index=True)
+    nombre = models.CharField(max_length=150)
+    descripcion = models.TextField(blank=True)
+    tarifa = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
+    unidad = models.CharField(max_length=12, choices=[('SERVICIO','Por servicio'),('MES','Por mes')], default='SERVICIO')
+    activo = models.BooleanField(default=True)
+    class Meta:
+        ordering = ['nombre']
+        constraints = [models.UniqueConstraint(fields=['edificio_id','nombre'], name='servicio_nombre_edificio_unico'), models.CheckConstraint(condition=Q(tarifa__gt=0), name='servicio_tarifa_positiva')]
+
+class SolicitudServicio(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    servicio = models.ForeignKey(ServicioAdicional, on_delete=models.PROTECT, related_name='solicitudes')
+    usuario_id = models.PositiveBigIntegerField()
+    departamento_id = models.UUIDField()
+    fecha = models.DateField()
+    detalle = models.CharField(max_length=500, blank=True)
+    tarifa_aplicada = models.DecimalField(max_digits=10, decimal_places=2)
+    unidad_aplicada = models.CharField(max_length=12)
+    estado = models.CharField(max_length=15, choices=[(x,x) for x in ['PENDIENTE','APROBADA','RECHAZADA','CANCELADA','FINALIZADA']], default='PENDIENTE')
+    motivo = models.CharField(max_length=500, blank=True)
+    administrador_id = models.PositiveBigIntegerField(null=True, blank=True)
+    creado = models.DateTimeField(auto_now_add=True)
+    modificado = models.DateTimeField(auto_now=True)
+    class Meta:
+        ordering = ['-creado','id']
+        constraints = [models.UniqueConstraint(fields=['servicio','usuario_id','fecha'], condition=Q(estado__in=['PENDIENTE','APROBADA']), name='solicitud_servicio_activa_unica')]

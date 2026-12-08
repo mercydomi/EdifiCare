@@ -7,12 +7,12 @@ import { useSesion } from '../context/SesionContext'
 const admin = [
   ['Inicio', '', Home], ['Departamentos', 'departamentos', DoorOpen], ['Gastos', 'gastos', Receipt],
   ['Cuotas mensuales', 'cuotas', CircleDollarSign], ['Pagos', 'pagos', Wallet], ['Balance financiero', 'balance', Scale],
-  ['Áreas comunes', 'areas', Trees], ['Comunicados', 'comunicados', Megaphone], ['Usuarios', 'usuarios', Users],
+  ['Áreas comunes', 'areas', Trees], ['Servicios adicionales', 'servicios', Wallet], ['Comunicados', 'comunicados', Megaphone], ['Usuarios', 'usuarios', Users],
 ] as const
 const general = [['Inicio', '', Home], ['Gestión de usuarios', 'usuarios', Users], ['Balance consolidado', 'balance', Scale]] as const
 const residente = [
   ['Inicio', '', Home], ['Mis recibos', 'recibos', Receipt], ['Mis pagos', 'pagos', Wallet],
-  ['Balance del edificio', 'balance', Scale], ['Reservas', 'reservas', CalendarDays], ['Comunicados', 'comunicados', Megaphone],
+  ['Balance del edificio', 'balance', Scale], ['Reservas', 'reservas', CalendarDays], ['Servicios adicionales', 'servicios', Wallet], ['Comunicados', 'comunicados', Megaphone],
 ] as const
 
 export function PanelLayout() {
