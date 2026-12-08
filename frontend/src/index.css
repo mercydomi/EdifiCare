@@ -1,7 +1,10 @@
-
+/* ===================================
+   1. VARIABLES Y CONFIGURACIÓN BASE
+   =================================== */
 @import "tailwindcss";
 
 :root {
+  /* Paleta de colores corporativa (basada en Fabre) */
   --fabre-primary: #007b5b;
   --fabre-dark: #005c44;
   --fabre-lime: #98cc00;
@@ -10,15 +13,17 @@
   --fabre-border: #e1e7e3;
   --fabre-muted: #64746e;
 
+  /* Tipografía */
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: var(--fabre-black);
   background: var(--fabre-background);
   font-synthesis: none;
 }
 
+/* Reset y Estilos Globales */
 @layer base {
   *, ::before, ::after {
-    border-color: #e1e7e3;
+    border-color: var(--fabre-border);
   }
 }
 
@@ -38,40 +43,38 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid #007b5b;
+  outline: 3px solid var(--fabre-primary);
   outline-offset: 3px;
 }
 
 input, select, textarea {
   max-width: 100%;
-  color: #252525;
+  color: var(--fabre-black);
 }
 
 summary {
   cursor: pointer;
 }
 
-/* Componentes generales */
-
+/* ===================================
+   2. COMPONENTES GENERALES (UTILIDADES)
+   =================================== */
 @layer components {
   .ec-card {
     @apply rounded-xl border bg-white p-5 shadow-sm;
   }
 
   .ec-button {
-    @apply inline-flex min-h-11 items-center justify-center
-    gap-2 rounded-lg px-4 py-2 text-sm font-semibold
-    text-white transition disabled:opacity-50;
-    background: #007b5b;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white transition disabled:opacity-50;
+    background: var(--fabre-primary);
   }
 
   .ec-button:hover {
-    background: #005c44;
+    background: var(--fabre-dark);
   }
 
   .ec-field {
-    @apply min-h-11 w-full rounded-lg border
-    bg-white px-3 py-2 text-sm;
+    @apply min-h-11 w-full rounded-lg border bg-white px-3 py-2 text-sm;
   }
 
   .ec-table {
@@ -81,7 +84,7 @@ summary {
   .ec-table th {
     @apply px-4 py-3 font-semibold;
     background: #edf5f1;
-    color: #005c44;
+    color: var(--fabre-dark);
   }
 
   .ec-table td {
@@ -93,27 +96,29 @@ summary {
   }
 }
 
-/* Identidad institucional */
-
+/* ===================================
+   3. IDENTIDAD INSTITUCIONAL (LOGO)
+   =================================== */
 .fabre-logo img {
   width: 205px;
   height: 75px;
   object-fit: contain;
   object-position: left center;
+  mix-blend-mode: multiply; /* Para fondos blancos */
 }
 
 .fabre-logo-fallback {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #007b5b;
+  color: var(--fabre-primary);
 }
 
 .fabre-logo-fallback small {
   display: block;
   font-size: 12px;
   font-weight: 800;
-  color: #252525;
+  color: var(--fabre-black);
 }
 
 .fabre-logo-fallback strong {
@@ -121,11 +126,12 @@ summary {
   font-size: 30px;
   line-height: 1;
   font-weight: 900;
-  color: #252525;
+  color: var(--fabre-black);
 }
 
-/* Inicio de sesión */
-
+/* ===================================
+   4. PÁGINA DE LOGIN
+   =================================== */
 .fabre-login {
   min-height: 100dvh;
   display: grid;
@@ -138,13 +144,9 @@ summary {
   position: relative;
   color: white;
   background:
-    linear-gradient(
-      160deg,
-      rgba(0, 70, 51, .78),
-      rgba(0, 30, 22, .84)
-    ),
+    linear-gradient(160deg, rgba(0, 70, 51, .78), rgba(0, 30, 22, .84)),
     url('/images/fabre/portada.jpg') center / cover no-repeat;
-  background-color: #005c44;
+  background-color: var(--fabre-dark);
 }
 
 .fabre-cover-content {
@@ -231,7 +233,7 @@ summary {
 }
 
 .fabre-login-heading span {
-  color: #007b5b;
+  color: var(--fabre-primary);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 1.4px;
@@ -246,7 +248,7 @@ summary {
 }
 
 .fabre-login-heading p {
-  color: #64746e;
+  color: var(--fabre-muted);
   font-size: 15px;
   line-height: 1.7;
 }
@@ -277,7 +279,7 @@ summary {
 }
 
 .fabre-input:focus-within {
-  border-color: #007b5b;
+  border-color: var(--fabre-primary);
   box-shadow: 0 0 0 3px #e2f3eb;
 }
 
@@ -298,7 +300,7 @@ summary {
 .fabre-password-toggle {
   background: transparent;
   border: none;
-  color: #64746e;
+  color: var(--fabre-muted);
   display: flex;
   align-items: center;
 }
@@ -311,7 +313,7 @@ summary {
   min-height: 54px;
   border: none;
   border-radius: 9px;
-  background: #007b5b;
+  background: var(--fabre-primary);
   color: white;
   margin-top: 15px;
   font-weight: 700;
@@ -319,7 +321,7 @@ summary {
 }
 
 .fabre-login-submit:hover {
-  background: #005c44;
+  background: var(--fabre-dark);
 }
 
 .fabre-login-error,
@@ -348,7 +350,7 @@ summary {
   margin-top: 25px;
   border-radius: 9px;
   background: #eff8f3;
-  color: #007b5b;
+  color: var(--fabre-primary);
 }
 
 .fabre-login-security strong {
@@ -356,7 +358,7 @@ summary {
 }
 
 .fabre-login-security p {
-  color: #64746e;
+  color: var(--fabre-muted);
   font-size: 12px;
   margin-top: 3px;
 }
@@ -370,7 +372,7 @@ summary {
 
 .fabre-login-help p {
   font-weight: 400;
-  color: #64746e;
+  color: var(--fabre-muted);
   margin-top: 5px;
 }
 
@@ -382,72 +384,9 @@ summary {
   margin-top: 28px;
 }
 
-@media (max-width: 900px) {
-  .fabre-login {
-    grid-template-columns: 1fr;
-  }
-
-  .fabre-login-cover,
-  .fabre-cover-content {
-    min-height: 400px;
-  }
-
-  .fabre-cover-content {
-    padding: 30px;
-    gap: 30px;
-  }
-
-  .fabre-cover-main h1 {
-    font-size: 40px;
-  }
-
-  .fabre-login-panel {
-    padding: 40px 24px;
-  }
-}
-@media (min-width: 901px) {
-  .fabre-cover-content {
-    padding: 35px clamp(30px, 5vw, 85px);
-  }
-
-  .fabre-cover-main h1 {
-    font-size: clamp(38px, 3.8vw, 60px);
-  }
-
-  .fabre-login-panel {
-    padding: 25px 30px;
-  }
-
-  .fabre-login-heading {
-    margin: 22px 0 20px;
-  }
-
-  .fabre-logo img {
-    height: 60px;
-  }
-
-  .fabre-login-security {
-    margin-top: 18px;
-    padding: 12px;
-  }
-
-  .fabre-login-help {
-    margin-top: 16px;
-  }
-
-  .fabre-login-footer {
-    margin-top: 15px;
-  }
-
-  .fabre-input input:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 1000px #fcfdfc inset;
-  }
-}
-
 /* ===================================
-   FABRE - PORTAL INMOBILIARIO
+   5. PORTAL PÚBLICO (LAYOUT Y HEADER)
    =================================== */
-
 .fabre-public-layout {
   min-height: 100vh;
   background: #fff;
@@ -455,7 +394,7 @@ summary {
 
 .fabre-academic-banner {
   background: #edf5f0;
-  color: #005c44;
+  color: var(--fabre-dark);
   font-size: 11px;
   padding: 7px 20px;
   text-align: center;
@@ -496,12 +435,12 @@ summary {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  color: #252525;
+  color: var(--fabre-black);
   transition: .2s;
 }
 
 .fabre-public-nav a:hover {
-  color: #007b5b;
+  color: var(--fabre-primary);
 }
 
 .fabre-header-login {
@@ -509,7 +448,7 @@ summary {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: #007b5b;
+  background: var(--fabre-primary);
   color: white;
   padding: 14px 24px;
   border-radius: 9px;
@@ -520,28 +459,38 @@ summary {
 }
 
 .fabre-header-login:hover {
-  background: #005c44;
+  background: var(--fabre-dark);
 }
 
-/* Portada */
-
+/* ===================================
+   6. PORTADA (HERO SECTION)
+   =================================== */
 .fabre-home-hero {
-  background: #005c44;
-  color: #fff;
-  overflow: hidden;
+  width: 100%;
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(0, 25, 18, .78) 0%, rgba(0, 25, 18, .38) 45%, rgba(0, 25, 18, .05) 100%),
+    url('/images/fabre/portada.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--fabre-dark);
 }
 
 .fabre-home-hero-inner {
+  min-height: 680px;
   max-width: 1440px;
-  min-height: 570px;
+  display: flex;
+  align-items: center;
   margin: auto;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
 }
 
 .fabre-home-intro {
+  position: relative;
+  z-index: 2;
+  max-width: 750px;
   padding: 70px 60px;
-  align-self: center;
+  align-self: center; /* Asegura el centrado vertical */
 }
 
 .fabre-home-tag {
@@ -563,10 +512,12 @@ summary {
   line-height: 1.1;
   letter-spacing: -2px;
   margin: 25px 0;
+  color: #ffffff;
+  text-shadow: 0 3px 15px rgba(0, 0, 0, .2);
 }
 
 .fabre-home-intro h1 span {
-  color: #c6ec77;
+  color: #c6ec77; /* Tono lima de la marca */
 }
 
 .fabre-home-intro > p {
@@ -591,7 +542,7 @@ summary {
   gap: 15px;
   min-height: 52px;
   padding: 12px 24px;
-  color: #005c44;
+  color: var(--fabre-dark);
   background: white;
   font-weight: 700;
   font-size: 14px;
@@ -625,46 +576,9 @@ summary {
   font-size: 13px;
 }
 
-.fabre-home-hero-image {
-  position: relative;
-  min-height: 540px;
-  background:
-    linear-gradient(
-      to top,
-      #002e24bb,
-      transparent 65%
-    ),
-    url('/images/fabre/portada.jpg') center / cover no-repeat;
-  background-color: #174e41;
-}
-
-.fabre-hero-image-caption {
-  position: absolute;
-  bottom: 35px;
-  left: 30px;
-  right: 30px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: white;
-  padding: 18px;
-  background: #002d2290;
-  backdrop-filter: blur(8px);
-  border-radius: 10px;
-  border: 1px solid #ffffff30;
-}
-
-.fabre-hero-image-caption strong {
-  font-size: 16px;
-}
-
-.fabre-hero-image-caption p {
-  font-size: 13px;
-  color: #e0ede7;
-}
-
-/* Proyectos */
-
+/* ===================================
+   7. PROYECTOS Y BENEFICIOS
+   =================================== */
 .fabre-home-section {
   max-width: 1320px;
   margin: auto;
@@ -684,19 +598,19 @@ summary {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 2px;
-  color: #007b5b;
+  color: var(--fabre-primary);
 }
 
 .fabre-section-heading h2 {
   font-size: clamp(28px, 3vw, 40px);
   font-weight: 800;
   letter-spacing: -1px;
-  color: #252525;
+  color: var(--fabre-black);
   margin: 12px 0;
 }
 
 .fabre-section-heading p {
-  color: #64746e;
+  color: var(--fabre-muted);
   font-size: 15px;
 }
 
@@ -740,7 +654,7 @@ summary {
 }
 
 .fabre-project-status.delivered {
-  background: #98cc00;
+  background: var(--fabre-lime);
   color: #203600;
 }
 
@@ -772,13 +686,13 @@ summary {
   align-items: flex-start;
   gap: 9px;
   min-height: 55px;
-  color: #64746e;
+  color: var(--fabre-muted);
   font-size: 13px;
   line-height: 1.7;
 }
 
 .fabre-project-info > p svg {
-  color: #007b5b;
+  color: var(--fabre-primary);
   flex-shrink: 0;
 }
 
@@ -792,7 +706,7 @@ summary {
   margin-top: 15px;
   font-size: 13px;
   font-weight: 700;
-  color: #007b5b;
+  color: var(--fabre-primary);
 }
 
 .fabre-project-pending {
@@ -801,11 +715,10 @@ summary {
   padding-top: 18px;
   margin-top: 15px;
   font-size: 13px;
-  color: #64746e;
+  color: var(--fabre-muted);
 }
 
 /* Beneficios */
-
 .fabre-benefits-section {
   background: #f4f7f5;
 }
@@ -831,7 +744,7 @@ summary {
   height: 55px;
   border-radius: 12px;
   background: #e6f4ed;
-  color: #007b5b;
+  color: var(--fabre-primary);
   margin-bottom: 20px;
 }
 
@@ -844,11 +757,12 @@ summary {
 .fabre-benefit-card p {
   font-size: 14px;
   line-height: 1.7;
-  color: #64746e;
+  color: var(--fabre-muted);
 }
 
+/* Llamado a la acción (CTA) */
 .fabre-home-cta {
-  background: #007b5b;
+  background: var(--fabre-primary);
   color: white;
   border-radius: 18px;
   padding: 45px;
@@ -876,247 +790,9 @@ summary {
   font-size: 15px;
 }
 
-/* Pie de página */
-
-.fabre-public-footer {
-  background: #14332b;
-  color: #fff;
-}
-
-.fabre-footer-grid {
-  max-width: 1320px;
-  padding: 45px 30px;
-  margin: auto;
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 35px;
-}
-
-.fabre-footer-brand {
-  font-size: 25px;
-  font-weight: 800;
-  margin-bottom: 15px;
-}
-
-.fabre-footer-grid h3 {
-  font-size: 15px;
-  font-weight: 700;
-  margin-bottom: 15px;
-}
-
-.fabre-footer-grid a,
-.fabre-footer-grid p {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #b8d2c7;
-  line-height: 1.7;
-  margin-bottom: 10px;
-}
-
-.fabre-footer-grid a:hover {
-  color: white;
-}
-
-.fabre-footer-bottom {
-  padding: 20px;
-  border-top: 1px solid #ffffff20;
-  text-align: center;
-  font-size: 11px;
-  color: #b8d2c7;
-}
-
-/* Adaptación a celulares y tablets */
-
-@media (max-width: 1000px) {
-  .fabre-public-nav {
-    gap: 15px;
-  }
-
-  .fabre-home-intro {
-    padding: 40px 30px;
-  }
-
-  .fabre-benefits-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .fabre-project-image {
-    height: 300px;
-  }
-}
-
-@media (max-width: 760px) {
-  .fabre-public-nav {
-    display: none;
-  }
-
-  .fabre-header-inner {
-    padding: 12px 18px;
-    min-height: 75px;
-  }
-
-  .fabre-header-inner .fabre-logo img {
-    width: 140px;
-    height: 50px;
-  }
-
-  .fabre-header-login {
-    padding: 12px;
-    font-size: 12px;
-  }
-
-
-
-  .fabre-home-hero-image {
-    min-height: 320px;
-  }
-
-  .fabre-home-intro h1 {
-    font-size: 43px;
-  }
-
-  .fabre-home-section {
-    padding: 45px 20px;
-  }
-
-  .fabre-project-grid,
-  .fabre-benefits-grid,
-  .fabre-footer-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .fabre-project-image {
-    height: 400px;
-  }
-
-  .fabre-home-cta {
-    padding: 30px;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-/* Identidad del panel administrativo */
-
-.fabre-panel-brand {
-  width: 100%;
-  padding: 5px 0 10px;
-}
-
-.fabre-panel-brand .fabre-logo img {
-  width: 180px;
-  height: 60px;
-}
-
-.fabre-panel-brand p {
-  color: #007b5b;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin-top: 12px;
-}
-
-#navegacion-principal nav a {
-  min-height: 45px;
-  margin-bottom: 4px;
-  border-radius: 8px;
-  transition: background .2s;
-}
-
-#navegacion-principal nav a[aria-current="page"] {
-  border-left: 3px solid #007b5b;
-}
-
-#navegacion-principal nav a svg {
-  flex-shrink: 0;
-}
-
-.fabre-login-cover {
-  background:
-    linear-gradient(
-      160deg,
-      rgba(0, 70, 51, .40),
-      rgba(0, 30, 22, .70)
-    ),
-    url('/images/fabre/portada.jpg')
-    center / cover no-repeat;
-}
-
-.fabre-project-image {
-  background-size: cover;
-  background-position: center;
-}
-
-.fabre-logo img {
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-/* FABRE - Portada horizontal de ancho completo */
-
-.fabre-home-hero {
-  width: 100%;
-  position: relative;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0, 25, 18, .78) 0%,
-      rgba(0, 25, 18, .38) 45%,
-      rgba(0, 25, 18, .05) 100%
-    ),
-    url('/images/fabre/portada.jpg');
-
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.fabre-home-hero-inner {
-  min-height: 680px;
-  max-width: 1440px;
-  display: flex;
-  align-items: center;
-  margin: auto;
-}
-
-.fabre-home-intro {
-  position: relative;
-  z-index: 2;
-  max-width: 750px;
-  padding: 70px 60px;
-}
-
-.fabre-home-hero-image {
-  display: none;
-}
-
-.fabre-home-intro h1 {
-  color: #ffffff;
-  text-shadow: 0 3px 15px rgba(0, 0, 0, .2);
-}
-
-.fabre-home-intro h1 span {
-  color: #c6ec77;
-}
-
-@media (max-width: 760px) {
-  .fabre-home-hero-inner {
-    min-height: 520px;
-  }
-
-  .fabre-home-intro {
-    padding: 40px 25px;
-  }
-
-  .fabre-home-hero {
-    background-position: center;
-  }
-}
-
 /* ===================================
-   FABRE - FOOTER INSTITUCIONAL
+   8. PIE DE PÁGINA (FOOTER)
    =================================== */
-
 .fabre-public-footer {
   background: #292929;
   color: #ffffff;
@@ -1136,8 +812,6 @@ summary {
   align-items: start;
 }
 
-/* Logo institucional */
-
 .fabre-footer-logo {
   display: inline-flex !important;
   align-items: center;
@@ -1154,7 +828,7 @@ summary {
   height: 75px;
   object-fit: contain;
   object-position: center;
-  mix-blend-mode: normal;
+  mix-blend-mode: normal; /* Corrige el logo sobre fondo blanco */
 }
 
 .fabre-footer-about h3 {
@@ -1182,8 +856,6 @@ summary {
   margin-top: 18px;
 }
 
-/* Titulos */
-
 .fabre-footer-title {
   display: flex;
   align-items: center;
@@ -1197,8 +869,6 @@ summary {
 .fabre-footer-title svg {
   color: #00a77d;
 }
-
-/* Servicios */
 
 .fabre-footer-service-list {
   padding: 0;
@@ -1218,12 +888,10 @@ summary {
 .fabre-footer-dot {
   width: 7px;
   height: 7px;
-  background: #007b5b;
+  background: var(--fabre-primary);
   border-radius: 50%;
   flex-shrink: 0;
 }
-
-/* Contacto */
 
 .fabre-contact-item {
   display: flex;
@@ -1280,8 +948,6 @@ summary {
   margin-top: 14px;
 }
 
-/* Franja inferior */
-
 .fabre-footer-bottom {
   border-top: 1px solid #ffffff15;
   background: #222222;
@@ -1303,9 +969,105 @@ summary {
   line-height: 1.6;
 }
 
-/* Adaptacion responsive */
+/* ===================================
+   9. PANEL ADMINISTRATIVO (BRANDING)
+   =================================== */
+.fabre-panel-brand {
+  width: 100%;
+  padding: 5px 0 10px;
+}
 
-@media (max-width: 1050px) {
+.fabre-panel-brand .fabre-logo img {
+  width: 180px;
+  height: 60px;
+}
+
+.fabre-panel-brand p {
+  color: var(--fabre-primary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-top: 12px;
+}
+
+#navegacion-principal nav a {
+  min-height: 45px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  transition: background .2s;
+}
+
+#navegacion-principal nav a[aria-current="page"] {
+  border-left: 3px solid var(--fabre-primary);
+}
+
+#navegacion-principal nav a svg {
+  flex-shrink: 0;
+}
+
+/* ===================================
+   10. RESPONSIVE (MEDIA QUERIES)
+   =================================== */
+
+/* --- Escritorio Grande (ajustes de Login) --- */
+@media (min-width: 901px) {
+  .fabre-cover-content {
+    padding: 35px clamp(30px, 5vw, 85px);
+  }
+
+  .fabre-cover-main h1 {
+    font-size: clamp(38px, 3.8vw, 60px);
+  }
+
+  .fabre-login-panel {
+    padding: 25px 30px;
+  }
+
+  .fabre-login-heading {
+    margin: 22px 0 20px;
+  }
+
+  .fabre-logo img {
+    height: 60px;
+  }
+
+  .fabre-login-security {
+    margin-top: 18px;
+    padding: 12px;
+  }
+
+  .fabre-login-help {
+    margin-top: 16px;
+  }
+
+  .fabre-login-footer {
+    margin-top: 15px;
+  }
+
+  .fabre-input input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #fcfdfc inset;
+  }
+}
+
+/* --- Tablets y Móviles (máx. 1000px) --- */
+@media (max-width: 1000px) {
+  .fabre-public-nav {
+    gap: 15px;
+  }
+
+  .fabre-home-intro {
+    padding: 40px 30px;
+  }
+
+  .fabre-benefits-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fabre-project-image {
+    height: 300px;
+  }
+
+  /* Footer */
   .fabre-footer-grid {
     grid-template-columns: 1fr 1fr;
     gap: 35px;
@@ -1316,11 +1078,82 @@ summary {
   }
 }
 
-@media (max-width: 700px) {
+/* --- Login en Tablets (máx. 900px) --- */
+@media (max-width: 900px) {
+  .fabre-login {
+    grid-template-columns: 1fr;
+  }
+
+  .fabre-login-cover,
+  .fabre-cover-content {
+    min-height: 400px;
+  }
+
+  .fabre-cover-content {
+    padding: 30px;
+    gap: 30px;
+  }
+
+  .fabre-cover-main h1 {
+    font-size: 40px;
+  }
+
+  .fabre-login-panel {
+    padding: 40px 24px;
+  }
+}
+
+/* --- Móviles (máx. 760px) --- */
+@media (max-width: 760px) {
+  .fabre-public-nav {
+    display: none;
+  }
+
+  .fabre-header-inner {
+    padding: 12px 18px;
+    min-height: 75px;
+  }
+
+  .fabre-header-inner .fabre-logo img {
+    width: 140px;
+    height: 50px;
+  }
+
+  .fabre-header-login {
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .fabre-home-hero-inner {
+    min-height: 520px;
+  }
+
+  .fabre-home-intro {
+    padding: 40px 25px;
+  }
+
+  .fabre-home-intro h1 {
+    font-size: 43px;
+  }
+
+  .fabre-home-section {
+    padding: 45px 20px;
+  }
+
+  .fabre-project-grid,
+  .fabre-benefits-grid,
   .fabre-footer-grid {
     grid-template-columns: 1fr;
-    padding: 40px 25px;
-    gap: 35px;
+  }
+
+  .fabre-project-image {
+    height: 400px;
+  }
+
+  .fabre-home-cta {
+    padding: 30px;
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .fabre-footer-bottom-inner {
