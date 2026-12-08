@@ -1,5 +1,4 @@
 import axios from 'axios'
-import { mostrarError } from '../utils/alertas'
 export type Rol = 'ADMIN_GENERAL' | 'ADMIN_EDIFICIO' | 'RESIDENTE'
 export interface Usuario { id: number; correo: string; nombres: string; apellidos: string; rol: Rol }
 
@@ -24,62 +23,16 @@ export function alCerrarSesionEnOtraPestana(callback: () => void): () => void {
 }
 
 
-export async function solicitar<T>(
-  baseURL: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
-  url: string,
-  data?: unknown
-): Promise<T> {
-
+export async function solicitar<T>(baseURL: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, data?: unknown): Promise<T> {
+  if (!access) await renovarSesion()
   try {
-
-    if (!access) await renovarSesion()
-
-    try {
-
-      return (await axios.request<T>({
-        baseURL,
-        method,
-        url,
-        data,
-        timeout: 8000,
-        headers: {
-          Authorization: `Bearer ${access}`
-        }
-      })).data
-
-    } catch (error) {
-
-      if (
-        !axios.isAxiosError(error) ||
-        error.response?.status !== 401
-      ) {
-        throw error
-      }
-
-      await renovarSesion()
-
-      return (await axios.request<T>({
-        baseURL,
-        method,
-        url,
-        data,
-        timeout: 8000,
-        headers: {
-          Authorization: `Bearer ${access}`
-        }
-      })).data
-
-    }
-
+    return (await axios.request<T>({ baseURL, method, url, data, timeout: 8000, headers: { Authorization: `Bearer ${access}` } })).data
   } catch (error) {
-
-    void mostrarError(error)
-    throw error
-
+    if (!axios.isAxiosError(error) || error.response?.status !== 401) throw error
+    await renovarSesion()
+    return (await axios.request<T>({ baseURL, method, url, data, timeout: 8000, headers: { Authorization: `Bearer ${access}` } })).data
   }
 }
-
 
 async function csrfToken() {
   if (!csrf) csrf = (await auth.get<{ csrfToken: string }>('/api/session/csrf/')).data.csrfToken

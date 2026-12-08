@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import {
   ArrowRight,
   Building2,
@@ -16,15 +17,17 @@ import { useSesion } from '../context/SesionContext'
 import { ResumenInmuebles } from '../components/ResumenInmuebles'
 import { ResumenFinanciero } from '../components/ResumenFinanciero'
 import { ResumenComunidad } from '../components/ResumenComunidad'
-import { edificio } from '../services/inmuebles'
 import { GraficosFinancieros } from '../components/GraficosFinancieros'
+
+import { edificio } from '../services/inmuebles'
 import type { Edificio } from '../services/inmuebles'
 
 export function PanelPage() {
 
   const { usuario } = useSesion()
 
-  const [inmueble, setInmueble] = useState<Edificio | null>(null)
+  const [inmueble, setInmueble] =
+    useState<Edificio | null>(null)
 
   const esAdmin = usuario?.rol === 'ADMIN_EDIFICIO'
   const base = esAdmin ? '/admin' : '/residente'
@@ -109,6 +112,7 @@ export function PanelPage() {
       <div className="fabre-dashboard-heading">
 
         <div>
+
           <span className="fabre-dashboard-eyebrow">
             {esAdmin
               ? 'GESTIÓN ADMINISTRATIVA'
@@ -122,6 +126,7 @@ export function PanelPage() {
               ? 'Supervisa la administración de tu edificio.'
               : 'Bienvenido a tu comunidad residencial.'}
           </p>
+
         </div>
 
         <span className="fabre-dashboard-date">
@@ -164,11 +169,11 @@ export function PanelPage() {
 
       <ResumenInmuebles admin={esAdmin} />
 
-        {esAdmin ? (
-          <GraficosFinancieros />
-        ) : (
-          <ResumenFinanciero admin={esAdmin} />
-        )}
+      {esAdmin ? (
+        <GraficosFinancieros />
+      ) : (
+        <ResumenFinanciero admin={esAdmin} />
+      )}
 
       <div className="fabre-dashboard-quick">
 
@@ -176,7 +181,12 @@ export function PanelPage() {
 
         <div className="fabre-dashboard-quick-grid">
 
-          {accesos.map(({ nombre, ruta, icono: Icono, texto }) => (
+          {accesos.map(({
+            nombre,
+            ruta,
+            icono: Icono,
+            texto
+          }) => (
 
             <Link
               className="fabre-dashboard-quick-card"
@@ -206,6 +216,7 @@ export function PanelPage() {
       </div>
 
       <ResumenComunidad admin={esAdmin} />
+
 
       <div className="fabre-dashboard-footer">
         EdifiCare - Gestión residencial Fabre

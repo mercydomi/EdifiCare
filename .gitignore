@@ -41,3 +41,6 @@ actualizar_areas_fabre.py
 actualizar_admin_general.py
 __pycache__/
 *.pyc
+
+.fabre_backup_alertas_*/
+actualizar_alertas_fabre.py

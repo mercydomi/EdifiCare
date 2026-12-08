@@ -1,3 +1,4 @@
+import { confirmarAccion, mostrarError, pedirTexto, toastExito } from '../utils/alertas'
 import { Ventana } from '../components/Ventana'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -39,9 +40,9 @@ export function PagosPage(){
   },[admin,periodo,estado,pagina,buscar])
   useEffect(()=>{const invalidar=()=>{secuencia.current++};const timer=window.setTimeout(()=>void cargar(),0);return()=>{window.clearTimeout(timer);invalidar()}},[cargar])
   const actual=recibosLista.find(c=>c.id===form?.cuota);const resumenActual=resumenes.find(x=>x.id===periodo)
-  async function guardar(e:FormEvent){e.preventDefault();if(!form)return;await ejecutar(async()=>{setCargando(true);try{await registrarPago(form);setForm(null);setMensaje('Pago registrado y pendiente de validación.');await cargar()}catch(error){setError(mensajeError(error,'No se pudo registrar el pago.'))}finally{setCargando(false)}})}
-  async function decidir(p:Pago,accion:'validar'|'rechazar'){let motivo='';if(accion==='rechazar'){motivo=window.prompt('Indica el motivo de rechazo:')||'';if(!motivo.trim())return}else if(!window.confirm('¿Validar este pago?'))return
-    setCargando(true);try{await decidirPago(p.id,accion,motivo);setMensaje(accion==='validar'?'Pago validado.':'Pago rechazado.');await cargar()}catch{setError('No se pudo procesar el pago; verifica su estado y el saldo.')}finally{setCargando(false)}
+  async function guardar(e:FormEvent){e.preventDefault();if(!form)return;await ejecutar(async()=>{setCargando(true);try{await registrarPago(form);setForm(null);setMensaje('Pago registrado y pendiente de validación.');void toastExito('Pago registrado y pendiente de validación.');await cargar()}catch(error){void mostrarError(error);setError(mensajeError(error,'No se pudo registrar el pago.'))}finally{setCargando(false)}})}
+  async function decidir(p:Pago,accion:'validar'|'rechazar'){let motivo='';if(accion==='rechazar'){motivo=(await pedirTexto('Indica el motivo de rechazo:'))||'';if(!motivo.trim())return}else if(!await confirmarAccion('¿Validar este pago?'))return
+    setCargando(true);try{await decidirPago(p.id,accion,motivo);setMensaje(accion==='validar'?'Pago validado.':'Pago rechazado.');void toastExito(accion==='validar'?'Pago validado.':'Pago rechazado.');await cargar()}catch(error){void mostrarError(error);setError('No se pudo procesar el pago; verifica su estado y el saldo.')}finally{setCargando(false)}
   }
   return <section><div className="flex flex-wrap justify-between gap-4"><div><p className="text-sm font-semibold text-emerald-700">FINANZAS</p><h1 className="mt-2 text-3xl font-bold text-[#005C44]">{admin?'Pagos':'Mis pagos'}</h1><p className="mt-2 text-slate-500">Operaciones registradas externamente y su validación.</p></div><button disabled={admin&&(!periodo||periodo==='todos')} onClick={()=>setForm(limpio)} className="rounded-xl bg-[#005C44] px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">Registrar pago</button></div>
     {admin&&periodo==='todos'&&<p className="mt-3 text-sm text-slate-600">Selecciona un periodo específico para registrar un pago.</p>}

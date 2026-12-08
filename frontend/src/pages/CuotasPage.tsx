@@ -1,3 +1,4 @@
+import { mostrarError } from '../utils/alertas'
 import { useCallback, useEffect, useState } from 'react'
 import { mensajeError } from '../utils/errores'
 import { cuotas, generar, periodos, previsualizar, resumen, soles } from '../services/cuotas'
@@ -66,6 +67,7 @@ export function CuotasPage() {
       try {
         setDatos(await previsualizar(id))
       } catch (e) {
+        void mostrarError(e)
         setError(mensaje(e))
       }
     })
@@ -91,6 +93,7 @@ export function CuotasPage() {
 
         void alertaExito('Cuotas generadas correctamente')
       } catch (e) {
+        void mostrarError(e)
         setError(mensaje(e))
       }
     })

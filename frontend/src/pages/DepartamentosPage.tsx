@@ -1,3 +1,4 @@
+import { confirmarPeligro, mostrarError, toastExito } from '../utils/alertas'
 import { Ventana } from '../components/Ventana'
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, Pencil } from 'lucide-react'
@@ -23,11 +24,11 @@ export function DepartamentosPage() {
   },[pagina,buscar,piso,estado])
   useEffect(()=>{const timer=window.setTimeout(()=>void cargar(),0);return()=>window.clearTimeout(timer)},[cargar])
   async function guardar(e:React.FormEvent) { e.preventDefault(); if(!form)return
-    await ejecutar(async()=>{try { await guardarDepartamento({numero:form.numero,piso:Number(form.piso),area:form.area,coeficiente:form.coeficiente,activo:form.activo},form.id);setForm(null);setMensaje('Departamento guardado.');await cargar() }
-    catch (error) {setError(mensajeError(error,'No se pudo guardar el departamento.'))}})
+    await ejecutar(async()=>{try { await guardarDepartamento({numero:form.numero,piso:Number(form.piso),area:form.area,coeficiente:form.coeficiente,activo:form.activo},form.id);setForm(null);setMensaje('Departamento guardado.');void toastExito('Departamento guardado.');await cargar() }
+    catch(error){void mostrarError(error);setError(mensajeError(error,'No se pudo guardar el departamento.'))}})
   }
-  async function cambiar(d:Departamento) { if(d.activo && !window.confirm(`¿Desactivar el departamento ${d.numero}?`))return
-    try {await guardarDepartamento({activo:!d.activo},d.id);setMensaje('Estado actualizado.');await cargar()} catch {setError('No se pudo cambiar el estado.')}
+  async function cambiar(d:Departamento) { if(d.activo && !await confirmarPeligro(`¿Desactivar el departamento ${d.numero}?`))return
+    try {await guardarDepartamento({activo:!d.activo},d.id);setMensaje('Estado actualizado.');void toastExito('Estado actualizado.');await cargar()} catch(error){void mostrarError(error);setError('No se pudo cambiar el estado.')}
   }
   return <section><div className="flex flex-wrap justify-between gap-4"><div><p className="text-sm font-semibold text-emerald-700">MI COMUNIDAD</p><h1 className="mt-2 text-3xl font-bold text-[#005C44]">Departamentos</h1><p className="mt-2 text-slate-500">{ed ? `${ed.nombre} · ${ed.direccion}` : 'Información del edificio'}</p></div><button onClick={()=>setForm(vacio)} className="flex items-center gap-2 rounded-xl bg-[#005C44] px-4 py-3 text-sm font-semibold text-white"><Plus size={18}/>Nuevo departamento</button></div>
     <div className="mt-7 grid gap-3 sm:grid-cols-3">{[['Total',totales?.total],['Activos',totales?.activos],['Inactivos',totales?.inactivos]].map(([nombre,valor])=><div key={nombre} className="rounded-xl border border-slate-200 bg-white p-5"><p className="text-sm text-slate-500">{nombre}</p><p className="mt-2 text-2xl font-bold">{valor ?? '—'}</p></div>)}</div>
