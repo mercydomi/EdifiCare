@@ -48,9 +48,9 @@ export function PanelPage() {
   const nombre = inmueble?.nombre || 'Mi comunidad'
 
   const imagen = nombre.toLowerCase().includes('brindizi')
-    ? 'brindizi.jpg'
+    ? 'brindizi.png'
     : nombre.toLowerCase().includes('wabi')
-      ? 'wabi-sabi.jpg'
+      ? 'wabi-sabi.png'
       : 'portada.jpg'
 
   const accesos = esAdmin

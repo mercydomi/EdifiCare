@@ -23,14 +23,14 @@ const proyectos = [
     nombre: 'Edificio Brindizi',
     direccion: 'Lorenzo de Brindisi N.º 166, San Carlos',
     estado: 'Entregado',
-    imagen: '/images/fabre/brindizi.jpg',
+    imagen: '/images/fabre/brindizi.png',
     entregado: true
   },
   {
     nombre: 'Residencial Wabi Sabi',
     direccion: 'Calle Edmundo Mezger 164, San Carlos',
     estado: 'Entregado',
-    imagen: '/images/fabre/wabi-sabi.jpg',
+    imagen: '/images/fabre/wabi-sabi.png',
     entregado: true
   }
 ]

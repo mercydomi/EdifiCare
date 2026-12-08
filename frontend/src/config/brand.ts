@@ -12,8 +12,8 @@ export const brand = {
     logo: "/images/fabre/logo-fabre.png",
     portada: "/images/fabre/portada.png",
     lumen: "/images/fabre/lumen-park.jpg",
-    brindizi: "/images/fabre/brindizi.jpg",
-    wabiSabi: "/images/fabre/wabi-sabi.jpg",
+    brindizi: "/images/fabre/brindizi.png",
+    wabiSabi: "/images/fabre/wabi-sabi.png",
   },
 
   colors: {

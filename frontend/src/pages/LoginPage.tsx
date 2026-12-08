@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
+import { mostrarError } from '../utils/alertas'
 import {
   Eye,
   EyeOff,
@@ -53,6 +54,7 @@ export function LoginPage() {
     try {
       await entrar(correo.trim(), password)
     } catch (err) {
+      void mostrarError(err)
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
           setError('Correo o contraseña incorrectos.')

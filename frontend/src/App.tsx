@@ -14,6 +14,7 @@ import { PagosPage } from './pages/PagosPage'
 import { BalancePage } from './pages/BalancePage'
 import { AreasPage } from './pages/AreasPage'
 import { ComunicadosPage } from './pages/ComunicadosPage'
+import { PruebasPage } from './pages/PruebasPage'
 import type { Rol } from './services/sesion'
 
 function Protegida({ rol }: { rol: Rol }) {
@@ -37,5 +38,6 @@ export default function App() {
     <Route element={<Protegida rol="RESIDENTE" />}><Route path="/residente" element={<PanelLayout />}><Route index element={<PanelPage />} /><Route path="recibos" element={<RecibosPage />} /><Route path="pagos" element={<PagosPage />} /><Route path="balance" element={<BalancePage />} /><Route path="reservas" element={<AreasPage />} /><Route path="comunicados" element={<ComunicadosPage />} /></Route></Route>
     <Route element={<Protegida rol="ADMIN_GENERAL" />}><Route path="/general" element={<PanelLayout />}><Route index element={<GeneralPage />} /><Route path="usuarios" element={<GeneralPage />} /><Route path="balance" element={<GeneralPage />} /></Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
+    <Route path="pruebas" element={<PruebasPage />} />
   </Routes></SesionProvider></BrowserRouter>
 }
