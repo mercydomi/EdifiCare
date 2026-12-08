@@ -1,7 +1,6 @@
 
 import {
   ArrowRight,
-  Building2,
   Wallet,
   CalendarDays,
   ShieldCheck,
