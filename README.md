@@ -229,13 +229,3 @@ npm run build
 Las suites de Auth, Finance y Community terminaron con `OK` según la ejecución reportada. Auth detectó 18 pruebas antes de resolver los permisos de la base temporal. No se dispone de un recuento final verificable para las otras suites ni de una ejecución confirmada específica de los tests nuevos de servicios.
 
 Para detener el sistema: `docker compose down`. No utilizar `-v` si se desea conservar la información de PostgreSQL.
-
-## Alcance y estado
-
-Las tarifas de reservas y solicitudes de servicios se registran de forma independiente; la integración con recibos mensuales, los cobros y renovaciones automáticos, la consolidación financiera de servicios y Google OAuth quedan como mejoras futuras. No se afirma compatibilidad con PHP, JSP o Apache, ni implementación de HATEOAS. El despliegue es académico local y no constituye una configuración de producción con HTTPS.
-
-Proyecto académico colaborativo. Rama de desarrollo: `Brittany_Gonzales`. No es una plataforma oficial de Inmobiliaria Fabre ni procesa transacciones bancarias reales.
-
-## Evidencias del proyecto
-
-Para el portafolio: capturar operaciones reales GET, POST, PATCH y DELETE desde Network; validaciones de formularios y permisos; pruebas Django; Docker Compose; Deployments, Services, Jobs, PVC, HPA y métricas Kubernetes; escalado y recuperación de pods. No mostrar tokens, claves ni contraseñas. Las capturas pueden añadirse a `capturas/` y enlazarse desde este documento cuando estén disponibles.
