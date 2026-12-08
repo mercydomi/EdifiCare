@@ -115,9 +115,3 @@ docker compose exec community python manage.py test comunidad
 ```
 
 Para detener el sistema: `docker compose down`. No utilizar `-v` si se desea conservar la información de PostgreSQL.
-
-## Alcance y estado
-
-Las tarifas de reservas se registran de forma independiente; su integración con los recibos mensuales, las suscripciones de servicios particulares, la programación automática de gastos y Google OAuth quedan como mejoras futuras. La actualización del administrador general requiere verificar las migraciones, compilación y pruebas de permisos en la instalación local.
-
-Proyecto académico colaborativo. Rama de desarrollo: `Brittany_Gonzales`. No es una plataforma oficial de Inmobiliaria Fabre ni procesa transacciones bancarias reales.
