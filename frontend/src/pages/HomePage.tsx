@@ -103,19 +103,6 @@ export function HomePage() {
             </div>
 
           </div>
-
-          <div className="fabre-home-hero-image">
-
-            <div className="fabre-hero-image-caption">
-              <Building2 size={25} />
-              <div>
-                <strong>Una nueva forma de vivir</strong>
-                <p>Administración residencial inteligente</p>
-              </div>
-            </div>
-
-          </div>
-
         </div>
 
       </section>
