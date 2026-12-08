@@ -1,88 +1,123 @@
-# EdifiCare
+# EdifiCare - Gestión residencial Fabre
 
-Proyecto universitario para administrar edificios, cuotas de mantenimiento y áreas comunes. La arquitectura separa tres proyectos Django: Auth, Finance y Community; React consume sus API y cada servicio usa una base PostgreSQL independiente.
+EdifiCare es una plataforma web de administración residencial desarrollada como caso práctico académico de Inmobiliaria Fabre, Huancayo, Perú. Centraliza la gestión de departamentos, residentes, gastos de mantenimiento, pagos y espacios comunes. No gestiona la venta de inmuebles ni créditos hipotecarios.
 
-En este equipo, el respaldo de evidencias para el informe académico se conserva fuera del repositorio, en `Downloads/EdifiCare_Evidencias/`. No es necesario para ejecutar la aplicación.
+## Funcionalidades
 
-Están implementadas la autenticación, el catálogo de edificios, gastos, cuotas, pagos, balance y los módulos de reservas y comunicados. El cierre definitivo y el despliegue de producción siguen pendientes; consulte [el plan](docs/plan_desarrollo.md).
+- **Administrador general:** gestión de administradores y residentes, creación y edición de cuentas, restablecimiento de contraseñas, activación y desactivación de usuarios y balance financiero consolidado por residencial y periodo.
+- **Administrador de edificio:** gestión de departamentos, residentes de su edificio, gastos, cuotas, validación de pagos, balance, áreas comunes, reservas y comunicados. No puede restablecer contraseñas de cuentas existentes.
+- **Residente:** consulta de recibos, saldos, pagos, balance de su edificio, comunicados y reservas de áreas comunes.
+- **Finanzas:** prorrateo según coeficientes de participación, pagos completos y parciales, seguimiento de vencimientos y gráficos de recaudación, ingresos y egresos.
+- **Comunidad:** calendario de disponibilidad, control de horarios y aforo, historial de reservas y tarifas configurables por área.
+- **Seguridad:** autenticación JWT, renovación mediante cookie HttpOnly, protección CSRF y permisos por rol y edificio.
 
-## Docker Compose: entorno académico local
+## Caso de estudio
 
-Configure `.env` a partir de `.env.example` con valores propios y conserve las claves locales `backend/auth_service/keys/auth_private.pem` y `auth_public.pem` como se indica en [autenticación](docs/autenticacion.md). No regenere las claves sobre una instalación existente. El primer inicio del volumen inicializa las tres bases y sus usuarios; cambiar contraseñas en `.env` después no modifica las contraseñas ya guardadas en PostgreSQL.
+| Proyecto | Departamentos simulados | Estado en el caso práctico |
+|---|---:|---|
+| Brindizi | 16 | Operativo |
+| Wabi Sabi | 20 | Operativo |
+| Lumen Park | 0 | No operativo |
 
-```powershell
-docker compose build
-docker compose up -d --no-build
-docker compose ps -a
+Se incluyen datos de demostración de julio a diciembre de 2026: residentes, gastos ordinarios y periódicos, cuotas, pagos, reservas y comunicados. Los importes, usuarios e instalaciones son simulados.
+
+## Tecnologías y arquitectura
+
+- Frontend: React, TypeScript, Vite, Tailwind CSS, Recharts y Lucide.
+- Backend: Python, Django, Django REST Framework y Simple JWT.
+- Base de datos: PostgreSQL 15.
+- Infraestructura: Docker Compose, Gunicorn y Nginx.
+
+```text
+EdifiCare/
+├── backend/
+│   ├── auth_service/        # Autenticación y usuarios
+│   ├── finance_service/     # Inmuebles, cuotas, gastos y pagos
+│   └── community_service/   # Áreas, reservas y comunicados
+├── frontend/                # Aplicación web
+└── infrastructure/          # Configuración de infraestructura
 ```
 
-Abra **http://localhost:8088/**. Nginx sirve React y enruta `/auth/`, `/finance/` y `/community/`; las rutas SPA funcionan al recargar. Los servicios Django no publican puertos y reciben solo sus credenciales necesarias. Auth monta las claves privada y pública; Finance y Community montan únicamente la pública. Las migraciones son tareas separadas con bloqueo de PostgreSQL y deben terminar con código cero antes de iniciar los servicios. PostgreSQL conserva el volumen `edificare_pgdata` y su puerto local `127.0.0.1:55432` para compatibilidad con el desarrollo existente. No elimine el volumen para reiniciar el proyecto.
+## Instalación y ejecución
 
-Esta configuración es **HTTP académico local**, no producción: el gateway solo escucha en `127.0.0.1`, la cookie de desarrollo no es `Secure` y los secretos se entregan mediante el entorno local y montajes de archivos. Antes de exponerlo, implemente HTTPS, cookies `Secure`, gestión y rotación de secretos, tráfico interno autenticado y cifrado, configuración apropiada de hosts y orígenes y límites de acceso compartidos entre réplicas. No use los valores de demostración en producción.
+Requisitos: Git, Docker Desktop con Docker Compose y, para desarrollo local del frontend, Node.js y npm.
 
-## Kubernetes local con Minikube
-
-Los manifiestos de `infrastructure/kubernetes/` utilizan el contexto exclusivo `edificare`, un namespace propio y un PVC independiente del volumen de Compose. Requieren las imágenes locales construidas con Compose, `.env`, `.env.demo`, las claves JWT locales y el entorno `.venv` con `python-dotenv` instalado. No versionan los valores de los secretos.
-
-```powershell
-minikube start -p edificare --driver=docker --cpus=2 --memory=3072 --keep-context
-minikube image load -p edificare edificare-auth:local
-minikube image load -p edificare edificare-finance:local
-minikube image load -p edificare edificare-community:local
-minikube image load -p edificare edificare-frontend:local
-minikube image load -p edificare postgres:15
-kubectl --context edificare apply -f infrastructure/kubernetes/base.json
-.\.venv\Scripts\python.exe infrastructure/kubernetes/crear_secretos.py
-kubectl --context edificare -n edificare rollout status deployment/postgres --timeout=180s
-kubectl --context edificare apply -f infrastructure/kubernetes/migraciones.json
-kubectl --context edificare -n edificare wait --for=condition=complete job/auth-migrate job/finance-migrate job/community-migrate --timeout=180s
-kubectl --context edificare apply -f infrastructure/kubernetes/datos_demo.json
-kubectl --context edificare -n edificare wait --for=condition=complete job/auth-demo job/finance-demo job/community-demo --timeout=180s
-kubectl --context edificare apply -f infrastructure/kubernetes/aplicaciones.json
-kubectl --context edificare -n edificare port-forward service/frontend 8089:8080 --address 127.0.0.1
+```bash
+git clone -b Brittany_Gonzales https://github.com/mercydomi/EdifiCare.git
+cd EdifiCare
+cp .env.example .env
 ```
 
-Con el port-forward activo, abra **http://localhost:8089/**. Los trabajos completados no se vuelven a ejecutar simplemente al reaplicar el mismo manifiesto; para migraciones futuras cree trabajos con nombres nuevos y espere su finalización antes de actualizar los despliegues. Los comandos de datos ficticios no sobrescriben registros existentes. Para la demostración de escalado use `kubectl --context edificare -n edificare scale deployment/finance --replicas=2`. No elimine el PVC si desea conservar la base Kubernetes.
+Configurar las variables de `.env` según el archivo de ejemplo, incluyendo credenciales de PostgreSQL, claves de autenticación y token interno compartido. No publicar estos valores.
 
-Los Secret de este entorno académico se crean mediante la API local de Kubernetes; requieren control de acceso y cifrado apropiados antes de usar un clúster de producción. Las contraseñas de demostración solo se entregan al trabajo de inicialización de Auth y la clave privada solo a Auth y su trabajo de migración. Este despliegue usa HTTP local y no reemplaza los requisitos HTTPS y de seguridad de producción mencionados arriba.
-
-## Inicio local en Windows
-
-Requisitos: Python 3.12, Node.js, npm, Docker Desktop y Docker Compose. Desde la raíz del proyecto, copie `.env.example` a `.env` y reemplace cada marcador con un valor aleatorio diferente y suficientemente largo. No comparta ni versione `.env`. La primera inicialización del volumen crea los usuarios y bases; cambiar contraseñas en `.env` después no cambia las del volumen existente.
-
-```powershell
-Copy-Item .env.example .env
-# Edite .env antes de continuar.
-docker compose up -d postgres
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.\.venv\Scripts\python.exe backend/auth_service/manage.py migrate
-.\.venv\Scripts\python.exe backend/finance_service/manage.py migrate
-.\.venv\Scripts\python.exe backend/community_service/manage.py migrate
+```bash
+docker compose up -d --build
+docker compose ps
 ```
 
-Abra tres terminales en la raíz para iniciar los servicios:
+Si las migraciones no se ejecutaron automáticamente, aplicarlas con `docker compose exec <servicio> python manage.py migrate`, sustituyendo `<servicio>` por `auth`, `finance` o `community`.
 
-```powershell
-.\.venv\Scripts\python.exe backend/auth_service/manage.py runserver 127.0.0.1:18001
-.\.venv\Scripts\python.exe backend/finance_service/manage.py runserver 127.0.0.1:18002
-.\.venv\Scripts\python.exe backend/community_service/manage.py runserver 127.0.0.1:18003
+Portal web: **http://localhost:8088**.
+
+### Datos de demostración (base nueva)
+
+Ejecutar los comandos en orden, con los servicios operativos:
+
+```bash
+docker compose exec finance python manage.py crear_inmuebles_fabre
+docker compose exec auth python manage.py crear_usuarios_fabre
+docker compose exec auth python manage.py completar_residentes_fabre
+docker compose exec auth python manage.py crear_admin_general
+docker compose exec community python manage.py crear_comunidad_fabre
+docker compose exec community python manage.py configurar_tarifas_fabre
 ```
 
-En otra terminal:
+Obtener los ID de Claudia y Ricardo desde Auth:
 
-```powershell
-cd frontend
-npm.cmd ci
-npm.cmd run dev -- --host localhost --port 5173 --strictPort
+```bash
+docker compose exec auth python manage.py shell -c "from django.contrib.auth import get_user_model; print(list(get_user_model().objects.filter(email__in=['claudia.salazar@fabre.example','ricardo.torres@fabre.example']).values('id','email')))"
 ```
 
-Abra http://localhost:5173. Para otras direcciones, copie `frontend/.env.example` a `frontend/.env.local` y ajuste las URL públicas; configure también `DJANGO_CORS_ALLOWED_ORIGINS` en el `.env` raíz. Nunca incluya secretos en variables `VITE_`. Reinicie los servidores tras modificar variables.
+Sustituir `ID_BRINDIZI` e `ID_WABI` por sus identificadores numéricos:
 
-El inicio de sesión está en http://localhost:5173/login. Para desarrollo HTTP, configure `AUTH_COOKIE_SECURE=false` en el `.env` local y mantenga `localhost` tanto para el navegador como para Auth. En producción use HTTPS y `AUTH_COOKIE_SECURE=true`. Las cuentas ficticias y su configuración se describen en [autenticación](docs/autenticacion.md).
+```bash
+docker compose exec finance python manage.py crear_finanzas_fabre --admin-brindizi ID_BRINDIZI --admin-wabi ID_WABI
+docker compose exec finance python manage.py completar_finanzas_fabre
+docker compose exec community python manage.py crear_comunicados_fabre --admin-brindizi ID_BRINDIZI --admin-wabi ID_WABI
+```
 
-Los módulos de gastos, cuotas, pagos y balance consultan Finance. El registro de pagos no integra pasarelas: un administrador valida operaciones realizadas externamente. El periodo de demostración 12/2026 se prepara en borrador mediante `python backend/finance_service/manage.py crear_gastos_demo`; no genera cuotas automáticamente. Los periodos técnicos de pruebas se excluyen de la operación normal. Más detalles en [API financiera](docs/api_finanzas.md).
+Para cargar las reservas simuladas, exportar los perfiles y copiar el JSON temporal al contenedor (Git Bash):
 
-Para preparar áreas y comunicados ficticios ejecute `.\.venv\Scripts\python.exe backend/community_service/manage.py crear_comunidad_demo`. El comando no sobreescribe registros existentes. Sus identificadores de usuario predeterminados corresponden a los usuarios de demostración locales; consulte [API de comunidad](docs/api_comunidad.md) para ajustarlos.
+```bash
+docker compose exec -T auth python manage.py shell -c "import json; from cuentas.models import Perfil; print(json.dumps(list(Perfil.objects.filter(usuario__email__endswith='@fabre.example').values('usuario_id','rol','edificio_id','departamento_id')),default=str))" > fabre_usuarios.json
+MSYS_NO_PATHCONV=1 docker compose cp fabre_usuarios.json community:/tmp/fabre_usuarios.json
+docker compose exec community python manage.py crear_reservas_fabre
+rm fabre_usuarios.json
+```
 
-Para comprobar el frontend: `npm.cmd run build`, `npm.cmd exec tsc -- --noEmit -p tsconfig.app.json` y `npm.cmd run lint`. Los endpoints de salud están en `/health/` de cada servicio. PostgreSQL utiliza el volumen persistente `edificare_pgdata`; no lo elimine si desea conservar los datos.
+### Acceso al sistema
+
+| Rol | Correo de prueba | Panel |
+|---|---|---|
+| Administrador general | general@fabre.example | `/general` |
+| Administradora Brindizi | claudia.salazar@fabre.example | `/admin` |
+| Administrador Wabi Sabi | ricardo.torres@fabre.example | `/admin` |
+| Residente | andrea.gutierrez@fabre.example | `/residente` |
+
+Usar las contraseñas generadas por los comandos de creación o configuradas localmente. No se incluyen contraseñas en el repositorio.
+
+## Pruebas y mantenimiento
+
+```bash
+docker compose exec auth python manage.py test cuentas
+docker compose exec finance python manage.py test cuotas pagos
+docker compose exec community python manage.py test comunidad
+```
+
+Para detener el sistema: `docker compose down`. No utilizar `-v` si se desea conservar la información de PostgreSQL.
+
+## Alcance y estado
+
+Las tarifas de reservas se registran de forma independiente; su integración con los recibos mensuales, las suscripciones de servicios particulares, la programación automática de gastos y Google OAuth quedan como mejoras futuras. La actualización del administrador general requiere verificar las migraciones, compilación y pruebas de permisos en la instalación local.
+
+Proyecto académico colaborativo. Rama de desarrollo: `Brittany_Gonzales`. No es una plataforma oficial de Inmobiliaria Fabre ni procesa transacciones bancarias reales.
