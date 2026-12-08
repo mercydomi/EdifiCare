@@ -1,0 +1,220 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Namespace",
+      "metadata": {
+        "name": "edificare"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "postgres-init",
+        "namespace": "edificare"
+      },
+      "data": {
+        "init.sh": "#!/bin/sh\nset -eu\npsql -v ON_ERROR_STOP=1 --username \"$POSTGRES_USER\" --dbname postgres \\\n  --set=auth_password=\"$AUTH_DB_PASSWORD\" \\\n  --set=finance_password=\"$FINANCE_DB_PASSWORD\" \\\n  --set=community_password=\"$COMMUNITY_DB_PASSWORD\" <<'SQL'\nCREATE ROLE edificare_auth LOGIN PASSWORD :'auth_password';\nCREATE ROLE edificare_finance LOGIN PASSWORD :'finance_password';\nCREATE ROLE edificare_community LOGIN PASSWORD :'community_password';\nCREATE DATABASE edificare_auth OWNER edificare_auth;\nCREATE DATABASE edificare_finance OWNER edificare_finance;\nCREATE DATABASE edificare_community OWNER edificare_community;\nSQL\n"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "edificare-config",
+        "namespace": "edificare"
+      },
+      "data": {
+        "DB_HOST": "postgres",
+        "DB_PORT": "5432",
+        "TZ": "America/Lima"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "postgres-data",
+        "namespace": "edificare"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "2Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "postgres",
+        "namespace": "edificare"
+      },
+      "spec": {
+        "selector": {
+          "app": "postgres"
+        },
+        "ports": [
+          {
+            "port": 5432,
+            "targetPort": 5432
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "postgres",
+        "namespace": "edificare"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "postgres"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "postgres"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "postgres",
+                "image": "postgres:15",
+                "imagePullPolicy": "IfNotPresent",
+                "env": [
+                  {
+                    "name": "POSTGRES_USER",
+                    "value": "edificare_admin"
+                  },
+                  {
+                    "name": "POSTGRES_DB",
+                    "value": "postgres"
+                  },
+                  {
+                    "name": "PGDATA",
+                    "value": "/var/lib/postgresql/data/pgdata"
+                  },
+                  {
+                    "name": "POSTGRES_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "postgres-env",
+                        "key": "POSTGRES_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "AUTH_DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "postgres-env",
+                        "key": "AUTH_DB_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "FINANCE_DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "postgres-env",
+                        "key": "FINANCE_DB_PASSWORD"
+                      }
+                    }
+                  },
+                  {
+                    "name": "COMMUNITY_DB_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "postgres-env",
+                        "key": "COMMUNITY_DB_PASSWORD"
+                      }
+                    }
+                  }
+                ],
+                "ports": [
+                  {
+                    "containerPort": 5432
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "128Mi"
+                  },
+                  "limits": {
+                    "cpu": "700m",
+                    "memory": "512Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/var/lib/postgresql/data"
+                  },
+                  {
+                    "name": "init",
+                    "mountPath": "/docker-entrypoint-initdb.d/10-edificare.sh",
+                    "subPath": "init.sh",
+                    "readOnly": true
+                  }
+                ],
+                "readinessProbe": {
+                  "exec": {
+                    "command": [
+                      "sh",
+                      "-c",
+                      "pg_isready -U edificare_admin -d postgres"
+                    ]
+                  },
+                  "initialDelaySeconds": 5,
+                  "periodSeconds": 5
+                },
+                "livenessProbe": {
+                  "exec": {
+                    "command": [
+                      "sh",
+                      "-c",
+                      "pg_isready -U edificare_admin -d postgres"
+                    ]
+                  },
+                  "initialDelaySeconds": 30,
+                  "periodSeconds": 10
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "postgres-data"
+                }
+              },
+              {
+                "name": "init",
+                "configMap": {
+                  "name": "postgres-init",
+                  "defaultMode": 493
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

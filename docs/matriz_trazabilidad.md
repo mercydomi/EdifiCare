@@ -13,7 +13,7 @@
 | Interfaz adaptable y en español | React, estilos compartidos y navegación por rol | `calidad.spec.ts`, seis anchos; revisión visual de paneles |
 | Persistencia y separación de servicios | PostgreSQL y tres servicios Django | Pruebas Django sobre bases temporales PostgreSQL; comprobaciones `/health/` |
 
-Los resultados de las ejecuciones, incluidas limitaciones y fallos, se registran en `evidencias/integracion_final/`. La existencia de una prueba en esta matriz no implica que todos los escenarios de producción estén validados.
+En este equipo, los resultados de las ejecuciones, incluidas limitaciones y fallos, se conservan fuera del repositorio en `Downloads/EdifiCare_Evidencias/integracion_final/`. La existencia de una prueba en esta matriz no implica que todos los escenarios de producción estén validados.
 
 ## Restauración académica local
 
