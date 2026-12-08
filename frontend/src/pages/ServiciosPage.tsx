@@ -32,6 +32,20 @@ export function ServiciosPage(){
  {!lista.length&&<p className="mt-4 text-slate-500">No hay servicios disponibles.</p>}
  <h2 className="mt-8 text-xl font-bold text-[#005C44]">{admin?'Solicitudes del edificio':'Mis solicitudes'}</h2><div className="mt-4 space-y-3">{hist.map(s=><article key={s.id} className="rounded-xl border bg-white p-5"><div className="flex justify-between"><strong>{s.servicio_nombre}</strong><span>{s.estado}</span></div><p className="mt-2 text-sm">{s.fecha} · {soles(s.tarifa_aplicada)} / {s.unidad_aplicada==='MES'?'mes':'servicio'}</p>{admin&&<p className="text-xs text-slate-500">Usuario #{s.usuario_id} · Unidad {s.departamento_id}</p>}<p>{s.detalle}</p>{s.motivo&&<p>Motivo: {s.motivo}</p>}<div className="mt-3 flex flex-wrap gap-4 text-emerald-700">{admin&&s.estado==='PENDIENTE'&&<><button disabled={ocupado} onClick={()=>void accion(s,'APROBADA')}>Aprobar</button><button disabled={ocupado} onClick={()=>void accion(s,'RECHAZADA')}>Rechazar</button></>}{admin&&s.estado==='APROBADA'&&<button disabled={ocupado} onClick={()=>void accion(s,'FINALIZADA')}>Finalizar</button>}{(s.estado==='PENDIENTE'||(admin&&s.estado==='APROBADA'))&&<button disabled={ocupado} onClick={()=>void accion(s,'CANCELADA')}>Cancelar</button>}</div></article>)}</div>{!hist.length&&<p className="mt-4 text-slate-500">No hay solicitudes registradas.</p>}
  {form&&<Ventana titulo="Servicio adicional" cerrar={()=>setForm(null)}><form className="w-full max-w-md space-y-4 rounded-xl bg-white p-6" onSubmit={guardar}><h2 className="text-xl font-bold">{form.id?'Editar':'Nuevo'} servicio</h2><label>Nombre<input className={campo} required maxLength={150} value={form.nombre} onChange={e=>setForm({...form,nombre:e.target.value})}/></label><label>Descripción<textarea className={campo} value={form.descripcion} onChange={e=>setForm({...form,descripcion:e.target.value})}/></label><label>Tarifa (S/)<input className={campo} required type="number" min="0.01" step="0.01" value={form.tarifa} onChange={e=>setForm({...form,tarifa:e.target.value})}/></label><label>Unidad<select className={campo} value={form.unidad} onChange={e=>setForm({...form,unidad:e.target.value})}><option value="SERVICIO">Por servicio</option><option value="MES">Por mes</option></select></label><button disabled={ocupado} className={btn}>Guardar</button></form></Ventana>}
- {seleccion&&<Ventana titulo="Solicitar servicio" cerrar={()=>setSeleccion(null)}><form className="w-full max-w-md space-y-4 rounded-xl bg-white p-6" onSubmit={pedir}><h2 className="text-xl font-bold">{seleccion.nombre}</h2><p>{soles(seleccion.tarifa)} · No implica pago automático.</p><label>Fecha solicitada<input className={campo} type="date" required value={fecha} onChange={e=>setFecha(e.target.value)}/></label><label>Detalle<textarea className={campo} maxLength={500} value={detalle} onChange={e=>setDetalle(e.target.value)}/></label><button disabled={ocupado} className={btn}>Enviar solicitud</button></form></Ventana>}
+ {seleccion&&<Ventana titulo="Solicitar servicio" ocupado={ocupado} cerrar={()=>setSeleccion(null)}><form className="w-full max-w-md space-y-4 rounded-xl bg-white p-6" onSubmit={pedir}><h2 className="text-xl font-bold">{seleccion.nombre}</h2><p>{soles(seleccion.tarifa)} · No implica pago automático.</p><label>Fecha solicitada<input className={campo} type="date" required value={fecha} onChange={e=>setFecha(e.target.value)}/></label><label>Detalle<textarea className={campo} maxLength={500} value={detalle} onChange={e=>setDetalle(e.target.value)}/></label>
+<div className="flex justify-end gap-3 pt-3">
+  <button type="button"
+    disabled={ocupado}
+    onClick={()=>setSeleccion(null)}
+    className="rounded-lg border px-4 py-2 hover:bg-slate-100">
+    Cancelar
+  </button>
+  <button type="submit"
+    disabled={ocupado}
+    className={btn}>
+    Enviar solicitud
+  </button>
+</div>
+</form></Ventana>}
  </section>
 }
