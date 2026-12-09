@@ -16,6 +16,7 @@ coverage/
 frontend/test-results/
 frontend/playwright-report/
 evidencias/
+backups_integracion/
 *.sqlite3
 .DS_Store
 Thumbs.db
