@@ -139,7 +139,7 @@ services:
     restart: unless-stopped
 volumes:
   edificare_pgdata:
-    name: edificare-integracion_pgdata
+    name: edificare_integracion_pgdata
 networks:
   edificare_network:
     name: edificare-integracion_network
