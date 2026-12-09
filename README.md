@@ -232,3 +232,29 @@ npm run build
 Las suites de Auth, Finance y Community terminaron con `OK` según la ejecución reportada. Auth detectó 18 pruebas antes de resolver los permisos de la base temporal. No se dispone de un recuento final verificable para las otras suites ni de una ejecución confirmada específica de los tests nuevos de servicios.
 
 Para detener el sistema: `docker compose down`. No utilizar `-v` si se desea conservar la información de PostgreSQL.
+## Estado final de la integración
+
+La versión Fabre de EdifiCare incorpora las contribuciones de ambos integrantes y ha sido desplegada mediante Docker Compose y Kubernetes.
+
+### Validaciones realizadas
+
+- 85 casos únicos de pruebas backend aprobados.
+- 100 ejecuciones de pruebas backend sin fallos.
+- Compilación, TypeScript y lint aprobados.
+- Flujo financiero validado con 16 departamentos y S/ 3,000.00.
+- Persistencia de PostgreSQL comprobada.
+- Escalado de Finance hasta tres réplicas.
+- 40 solicitudes autenticadas exitosas durante el escalado.
+
+### Acceso local
+
+- Docker Compose: http://localhost:8090/
+- Kubernetes: http://localhost:8091/
+
+### Limitaciones conocidas
+
+Existe una condición de pérdida de sesión durante determinadas recargas concurrentes con la renovación del token JWT, cuya causa definitiva continúa pendiente de confirmación.
+
+El despliegue está orientado a una demostración académica local. No constituye una configuración certificada para producción.
+
+La última batería completa de Playwright no fue aprobada en su totalidad.

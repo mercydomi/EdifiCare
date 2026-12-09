@@ -16,8 +16,9 @@ async function login(page:Page, rol:'admin'|'residente') {
       await clave.fill(credenciales[rol==='admin'?'DEMO_ADMIN_PASSWORD':'DEMO_RESIDENTE1_PASSWORD'])
       const [respuesta]=await Promise.all([page.waitForResponse(r=>r.url().includes('/api/session/login/')),page.getByRole('button',{name:'Iniciar sesión'}).click()])
       estado=respuesta.status(); espera=Number(respuesta.headers()['retry-after']||'60')
-    } finally { if(await clave.count()) await clave.fill('').catch(()=>{}) }
+    } finally { if (await clave.isVisible().catch(()=>false)) await clave.fill('').catch(()=>{}) }
     if(estado!==429) break
+    await page.getByRole('button',{name:'Entendido'}).click()
     await page.waitForTimeout(Math.min(60,espera+1)*1000)
   }
   await expect(page).toHaveURL(new RegExp('/'+rol+'$'))
@@ -144,4 +145,23 @@ test('renovaciones simultáneas y cierre de sesión entre pestañas', async ({pa
   await expect(otra.getByRole('heading',{name:/Hola,/})).toBeVisible()
   await logout(page)
   await expect(otra).toHaveURL(/\/login/)
+})
+
+test('recupera una solicitud que recibe 401 y mantiene la navegación', async ({page}) => {
+  await login(page,'admin')
+  let interceptada = false
+  await page.route('**/finance/api/periodos/**', async route => {
+    if (!interceptada) {
+      interceptada = true
+      await route.fulfill({status:401, contentType:'application/json', body:'{"detail":"token expired"}'})
+    } else await route.continue()
+  })
+  const renovacion = page.waitForResponse(r => r.url().includes('/api/session/refresh/') && r.request().method() === 'POST')
+  await page.goto('/admin/gastos')
+  expect((await renovacion).status()).toBe(200)
+  await expect(page.getByRole('heading',{name:'Gastos'})).toBeVisible()
+  await page.goto('/admin/balance')
+  await expect(page.getByRole('heading',{name:/Balance/})).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading',{name:/Balance/})).toBeVisible()
 })
