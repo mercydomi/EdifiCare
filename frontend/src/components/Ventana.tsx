@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -15,9 +15,6 @@ export function Ventana({
   children,
   ocupado = false
 }: Props) {
-  const cerrarRef = useRef(cerrar)
-  cerrarRef.current = cerrar
-
   useEffect(() => {
     const anterior = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -28,7 +25,7 @@ export function Ventana({
         !ocupado &&
         !document.querySelector('.swal2-container')
       ) {
-        cerrarRef.current()
+        cerrar()
       }
     }
 
@@ -38,7 +35,7 @@ export function Ventana({
       document.body.style.overflow = anterior
       document.removeEventListener('keydown', teclado)
     }
-  }, [ocupado])
+  }, [ocupado, cerrar])
 
   return createPortal(
     <div
