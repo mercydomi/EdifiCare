@@ -21,7 +21,7 @@ export function ServiciosPage(){
  const {usuario}=useSesion();const admin=usuario?.rol==='ADMIN_EDIFICIO'
  const [lista,setLista]=useState<Servicio[]>([]),[hist,setHist]=useState<Solicitud[]>([]),[form,setForm]=useState<(typeof vacio & {id?:string})|null>(null),[seleccion,setSeleccion]=useState<Servicio|null>(null),[fecha,setFecha]=useState(''),[detalle,setDetalle]=useState(''),[ocupado,setOcupado]=useState(false),[error,setError]=useState('')
  async function cargar(){try{const [a,b]=await Promise.all([catalogo(),solicitudes()]);setLista(a);setHist(b);setError('')}catch{setError('No se pudo cargar el catálogo o las solicitudes.')}}
- useEffect(()=>{void cargar()},[])
+ useEffect(()=>{const timer=window.setTimeout(()=>void cargar(),0);return ()=>window.clearTimeout(timer)},[])
  async function ejecutar(fn:()=>Promise<unknown>,mensaje:string){if(ocupado)return;setOcupado(true);try{await fn();void alertaExito(mensaje);await cargar()}catch(e){void mostrarError(e)}finally{setOcupado(false)}}
  async function guardar(e:FormEvent){e.preventDefault();if(!form)return;const {id,...data}=form;await ejecutar(async()=>{await guardarServicio(data,id);setForm(null)},'Servicio guardado')}
  async function pedir(e:FormEvent){e.preventDefault();if(!seleccion)return;if(!await confirmarAccion('¿Solicitar este servicio?',`${seleccion.nombre}: ${soles(seleccion.tarifa)}. No se realizará un cobro automático.`))return;await ejecutar(async()=>{await contratar({servicio:seleccion.id,fecha,detalle});setSeleccion(null)},'Solicitud registrada')}

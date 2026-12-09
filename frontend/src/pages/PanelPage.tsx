@@ -98,12 +98,13 @@ export function PanelPage() {
         },
       ]
 
-  const fecha = new Intl.DateTimeFormat('es-PE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'America/Lima'
-  }).format(new Date())
+  const [fecha, setFecha] = useState('')
+  useEffect(() => {
+    const timer = window.setTimeout(() => setFecha(new Intl.DateTimeFormat('es-PE', {
+      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Lima'
+    }).format(new Date())), 0)
+    return () => window.clearTimeout(timer)
+  }, [])
 
   return (
 
