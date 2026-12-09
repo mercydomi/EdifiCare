@@ -8,9 +8,9 @@ const credenciales = Object.fromEntries(readFileSync(resolve(process.cwd(), '../
 
 test.describe('Calidad de navegación', () => {
   for (const perfil of [
-    { correo:'admin@example.com', clave:'DEMO_ADMIN_PASSWORD', inicio:'/admin',
+    { correo:'claudia.salazar@fabre.example', clave:'DEMO_ADMIN_PASSWORD', inicio:'/admin',
       rutas:['/admin','/admin/departamentos','/admin/usuarios','/admin/gastos','/admin/cuotas','/admin/pagos','/admin/balance','/admin/areas','/admin/comunicados'] },
-    { correo:'residente1@example.com', clave:'DEMO_RESIDENTE1_PASSWORD', inicio:'/residente',
+    { correo:'andrea.gutierrez@fabre.example', clave:'DEMO_RESIDENTE1_PASSWORD', inicio:'/residente',
       rutas:['/residente','/residente/recibos','/residente/pagos','/residente/balance','/residente/reservas','/residente/comunicados'] },
   ]) {
     test(`sesión y adaptación de ${perfil.inicio}`, async ({ page }, testInfo) => {
@@ -21,7 +21,7 @@ test.describe('Calidad de navegación', () => {
       const campo=page.locator('#password')
       try {
         await campo.fill(credenciales[perfil.clave])
-        await page.getByRole('button', {name:'Ingresar'}).click()
+        await page.getByRole('button', {name:'Iniciar sesión'}).click()
       } finally {
         if(await campo.count())await campo.fill('').catch(()=>{})
       }
@@ -39,7 +39,7 @@ test.describe('Calidad de navegación', () => {
         }
         await page.goto(perfil.inicio)
         await expect(page.getByRole('heading', {name:/Hola,/})).toBeVisible()
-        await expect(page.getByText('Residencial Los Álamos')).toBeVisible()
+        await expect(page.getByText('Edificio Brindizi').first()).toBeVisible()
         await page.waitForLoadState('networkidle', {timeout: 20_000})
         if ([360,1366].includes(ancho)) await page.screenshot({path:testInfo.outputPath(`${perfil.inicio.slice(1)}-${ancho}.png`),fullPage:true})
       }
@@ -112,7 +112,7 @@ test.describe('Calidad de navegación', () => {
     await page.goto('/login')
     await page.locator('#correo').fill('residente1@example.com')
     await page.locator('#password').fill('credencial-incorrecta')
-    await page.getByRole('button',{name:'Ingresar'}).click()
+    await page.getByRole('button',{name:'Iniciar sesión'}).click()
     await page.locator('#password').fill('')
     await expect(page.getByRole('alert')).toContainText('incorrectos')
   })

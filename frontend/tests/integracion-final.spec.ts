@@ -8,13 +8,13 @@ const credenciales = Object.fromEntries(readFileSync(resolve(process.cwd(), '../
 
 async function login(page:Page, rol:'admin'|'residente') {
   await page.goto('/login')
-  await page.locator('#correo').fill(rol==='admin'?'admin@example.com':'residente1@example.com')
+  await page.getByLabel('Correo electrónico').fill(rol==='admin'?'claudia.salazar@fabre.example':'andrea.gutierrez@fabre.example')
   const clave=page.locator('#password')
   for(let intento=0;intento<4;intento++) {
     let estado=0, espera=0
     try {
       await clave.fill(credenciales[rol==='admin'?'DEMO_ADMIN_PASSWORD':'DEMO_RESIDENTE1_PASSWORD'])
-      const [respuesta]=await Promise.all([page.waitForResponse(r=>r.url().includes('/api/session/login/')),page.getByRole('button',{name:'Ingresar'}).click()])
+      const [respuesta]=await Promise.all([page.waitForResponse(r=>r.url().includes('/api/session/login/')),page.getByRole('button',{name:'Iniciar sesión'}).click()])
       estado=respuesta.status(); espera=Number(respuesta.headers()['retry-after']||'60')
     } finally { if(await clave.count()) await clave.fill('').catch(()=>{}) }
     if(estado!==429) break
