@@ -7,6 +7,16 @@ const credenciales = Object.fromEntries(readFileSync(resolve(process.cwd(), '../
   .map(linea => { const i = linea.indexOf('='); return [linea.slice(0,i), linea.slice(i+1)] }))
 
 test.describe('Calidad de navegación', () => {
+  test('administrador general accede a su espacio y queda fuera del panel de edificio', async ({page}) => {
+    await page.goto('/login')
+    await page.getByLabel('Correo electrónico').fill('general@fabre.example')
+    await page.getByLabel('Contraseña', {exact:true}).fill(credenciales.DEMO_GENERAL_PASSWORD)
+    await page.getByRole('button', {name:'Iniciar sesión'}).click()
+    await expect(page).toHaveURL(/\/general$/)
+    await expect(page.getByText('Administración general').first()).toBeVisible()
+    await page.goto('/admin')
+    await expect(page).toHaveURL(/acceso-denegado/)
+  })
   for (const perfil of [
     { correo:'claudia.salazar@fabre.example', clave:'DEMO_ADMIN_PASSWORD', inicio:'/admin',
       rutas:['/admin','/admin/departamentos','/admin/usuarios','/admin/gastos','/admin/cuotas','/admin/pagos','/admin/balance','/admin/areas','/admin/comunicados'] },
@@ -72,7 +82,7 @@ test.describe('Calidad de navegación', () => {
         await tarjeta.getByRole('button',{name:'Editar'}).click()
         await page.getByRole('dialog',{name:'Área común'}).getByLabel('Capacidad',{exact:true}).fill('11')
         await page.getByRole('dialog',{name:'Área común'}).getByRole('button',{name:'Guardar'}).click()
-        await expect(tarjeta).toContainText('Capacidad 11')
+        await expect(tarjeta).toContainText('Aforo: 11 personas')
         await tarjeta.getByRole('button',{name:'Desactivar'}).click()
         await page.locator('.swal2-popup').getByRole('button',{name:/continuar|desactivar|confirmar/i}).click()
         await expect(tarjeta).toContainText('Inactiva')
@@ -114,6 +124,9 @@ test.describe('Calidad de navegación', () => {
     await page.locator('#password').fill('credencial-incorrecta')
     await page.getByRole('button',{name:'Iniciar sesión'}).click()
     await page.locator('#password').fill('')
+    const aviso = page.getByRole('dialog', {name:'401 - Acceso no autorizado'})
+    await expect(aviso).toContainText('Credenciales inválidas')
+    await aviso.getByRole('button', {name:'Entendido'}).click()
     await expect(page.getByRole('alert')).toContainText('incorrectos')
   })
 })
