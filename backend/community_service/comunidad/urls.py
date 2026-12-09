@@ -1,7 +1,12 @@
 from django.urls import path
 from . import views
+from . import servicios_adicionales as extras
 
 urlpatterns = [
+    path('servicios/', extras.Catalogo.as_view()),
+    path('servicios/<uuid:pk>/', extras.ServicioDetalle.as_view()),
+    path('solicitudes-servicios/', extras.Solicitudes.as_view()),
+    path('solicitudes-servicios/<uuid:pk>/', extras.SolicitudDetalle.as_view()),
     path('areas/', views.Areas.as_view()),
     path('areas/<uuid:pk>/', views.AreaDetalle.as_view()),
     path('areas/<uuid:pk>/disponibilidad/', views.Disponibilidad.as_view()),

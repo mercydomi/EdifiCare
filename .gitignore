@@ -1,6 +1,9 @@
 .env
 .env.*
 !.env.example
+.env.kubernetes
+.env.kubernetes.demo
+infrastructure/kubernetes/keys-integracion/
 .venv/
 venv/
 node_modules/
@@ -16,6 +19,7 @@ coverage/
 frontend/test-results/
 frontend/playwright-report/
 evidencias/
+backups_integracion/
 *.sqlite3
 .DS_Store
 Thumbs.db
@@ -23,3 +27,24 @@ Thumbs.db
 .idea/
 *.pem
 *.key
+credenciales_fabre.txt
+nuevos_residentes_fabre.txt
+fabre_usuarios.json
+
+.fabre_backup_general_*/
+actualizar_admin_general.py
+
+# Archivos privados y temporales de Fabre
+.env
+.env.demo
+credenciales_fabre.txt
+nuevos_residentes_fabre.txt
+fabre_usuarios.json
+.fabre_backup_*/
+actualizar_areas_fabre.py
+actualizar_admin_general.py
+__pycache__/
+*.pyc
+
+.fabre_backup_alertas_*/
+actualizar_alertas_fabre.py

@@ -1,7 +1,9 @@
 from django.urls import path
 from . import views
+from .general import ConsolidadoInterno
 
 urlpatterns = [
+    path('interno/fabre/consolidado/', ConsolidadoInterno.as_view()),
     path('pagos/', views.Pagos.as_view()),
     path('pagos/<uuid:pk>/', views.PagoDetalle.as_view()),
     path('pagos/<uuid:pk>/validar/', views.ValidarPago.as_view()),

@@ -7,10 +7,20 @@ const credenciales = Object.fromEntries(readFileSync(resolve(process.cwd(), '../
   .map(linea => { const i = linea.indexOf('='); return [linea.slice(0,i), linea.slice(i+1)] }))
 
 test.describe('Calidad de navegación', () => {
+  test('administrador general accede a su espacio y queda fuera del panel de edificio', async ({page}) => {
+    await page.goto('/login')
+    await page.getByLabel('Correo electrónico').fill('general@fabre.example')
+    await page.getByLabel('Contraseña', {exact:true}).fill(credenciales.DEMO_GENERAL_PASSWORD)
+    await page.getByRole('button', {name:'Iniciar sesión'}).click()
+    await expect(page).toHaveURL(/\/general$/)
+    await expect(page.getByText('Administración general').first()).toBeVisible()
+    await page.goto('/admin')
+    await expect(page).toHaveURL(/acceso-denegado/)
+  })
   for (const perfil of [
-    { correo:'admin@example.com', clave:'DEMO_ADMIN_PASSWORD', inicio:'/admin',
+    { correo:'claudia.salazar@fabre.example', clave:'DEMO_ADMIN_PASSWORD', inicio:'/admin',
       rutas:['/admin','/admin/departamentos','/admin/usuarios','/admin/gastos','/admin/cuotas','/admin/pagos','/admin/balance','/admin/areas','/admin/comunicados'] },
-    { correo:'residente1@example.com', clave:'DEMO_RESIDENTE1_PASSWORD', inicio:'/residente',
+    { correo:'andrea.gutierrez@fabre.example', clave:'DEMO_RESIDENTE1_PASSWORD', inicio:'/residente',
       rutas:['/residente','/residente/recibos','/residente/pagos','/residente/balance','/residente/reservas','/residente/comunicados'] },
   ]) {
     test(`sesión y adaptación de ${perfil.inicio}`, async ({ page }, testInfo) => {
@@ -21,7 +31,7 @@ test.describe('Calidad de navegación', () => {
       const campo=page.locator('#password')
       try {
         await campo.fill(credenciales[perfil.clave])
-        await page.getByRole('button', {name:'Ingresar'}).click()
+        await page.getByRole('button', {name:'Iniciar sesión'}).click()
       } finally {
         if(await campo.count())await campo.fill('').catch(()=>{})
       }
@@ -39,7 +49,7 @@ test.describe('Calidad de navegación', () => {
         }
         await page.goto(perfil.inicio)
         await expect(page.getByRole('heading', {name:/Hola,/})).toBeVisible()
-        await expect(page.getByText('Residencial Los Álamos')).toBeVisible()
+        await expect(page.getByText('Edificio Brindizi').first()).toBeVisible()
         await page.waitForLoadState('networkidle', {timeout: 20_000})
         if ([360,1366].includes(ancho)) await page.screenshot({path:testInfo.outputPath(`${perfil.inicio.slice(1)}-${ancho}.png`),fullPage:true})
       }
@@ -72,9 +82,9 @@ test.describe('Calidad de navegación', () => {
         await tarjeta.getByRole('button',{name:'Editar'}).click()
         await page.getByRole('dialog',{name:'Área común'}).getByLabel('Capacidad',{exact:true}).fill('11')
         await page.getByRole('dialog',{name:'Área común'}).getByRole('button',{name:'Guardar'}).click()
-        await expect(tarjeta).toContainText('Capacidad 11')
-        page.once('dialog',ventana=>ventana.accept())
+        await expect(tarjeta).toContainText('Aforo: 11 personas')
         await tarjeta.getByRole('button',{name:'Desactivar'}).click()
+        await page.locator('.swal2-popup').getByRole('button',{name:/continuar|desactivar|confirmar/i}).click()
         await expect(tarjeta).toContainText('Inactiva')
         await page.goto('/admin/comunicados')
         const titulo='Prueba de calidad '+Date.now()
@@ -85,11 +95,11 @@ test.describe('Calidad de navegación', () => {
         await aviso.getByRole('button',{name:'Guardar borrador'}).click()
         const tarjetaAviso=page.locator('article').filter({hasText:titulo})
         await expect(tarjetaAviso).toBeVisible()
-        page.once('dialog',ventana=>ventana.accept())
         await tarjetaAviso.getByRole('button',{name:'Publicar'}).click()
+        await page.locator('.swal2-popup').getByRole('button',{name:/continuar|publicar|confirmar/i}).click()
         await expect(tarjetaAviso).toContainText('PUBLICADO')
-        page.once('dialog',ventana=>ventana.accept())
         await tarjetaAviso.getByRole('button',{name:'Archivar'}).click()
+        await page.locator('.swal2-popup').getByRole('button',{name:/continuar|archivar|confirmar/i}).click()
         await expect(tarjetaAviso).toContainText('ARCHIVADO')
         await page.goto('/admin')
       }
@@ -112,8 +122,11 @@ test.describe('Calidad de navegación', () => {
     await page.goto('/login')
     await page.locator('#correo').fill('residente1@example.com')
     await page.locator('#password').fill('credencial-incorrecta')
-    await page.getByRole('button',{name:'Ingresar'}).click()
+    await page.getByRole('button',{name:'Iniciar sesión'}).click()
     await page.locator('#password').fill('')
+    const aviso = page.getByRole('dialog', {name:'401 - Acceso no autorizado'})
+    await expect(aviso).toContainText('Credenciales inválidas')
+    await aviso.getByRole('button', {name:'Entendido'}).click()
     await expect(page.getByRole('alert')).toContainText('incorrectos')
   })
 })

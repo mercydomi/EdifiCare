@@ -44,5 +44,5 @@ export function ResumenFinanciero({admin}:{admin:boolean}){
   if(error)return <div className="mt-6"><Aviso>No se pudo consultar la información financiera. Comprueba la conexión.</Aviso></div>
   if(cargando)return <p role="status" className="mt-6 text-sm text-slate-600">Cargando información financiera…</p>
   if(!tarjetas.length)return <div className="mt-6"><Vacio>Aún no hay periodos financieros para mostrar.</Vacio></div>
-  return <section className="mt-8" aria-labelledby="resumen-financiero"><h2 id="resumen-financiero" className="text-lg font-bold text-[#102440]">Resumen financiero</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{tarjetas.map(t=><Indicador key={t.titulo} {...t}/>)}</div></section>
+  return <section className="mt-8" aria-labelledby="resumen-financiero"><h2 id="resumen-financiero" className="text-lg font-bold text-[#005C44]">Resumen financiero</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{tarjetas.map(t=><Indicador key={t.titulo} {...t}/>)}</div></section>
 }

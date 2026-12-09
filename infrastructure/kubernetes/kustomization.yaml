@@ -1,0 +1,66 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: edificare-integracion
+resources:
+  - base.json
+  - migraciones.json
+  - aplicaciones.json
+  - hpa.yaml
+patches:
+  - target:
+      version: v1
+      kind: Namespace
+      name: edificare
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: edificare-integracion
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: (auth|finance|community)
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/startupProbe
+        value:
+          httpGet:
+            path: /health/
+            port: 8000
+            httpHeaders:
+              - name: Host
+                value: localhost
+          failureThreshold: 30
+          periodSeconds: 5
+          timeoutSeconds: 4
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: auth
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: auth
+      spec:
+        template:
+          spec:
+            containers:
+              - name: auth
+                env:
+                  - name: DJANGO_CORS_ALLOWED_ORIGINS
+                    value: http://localhost:8091,http://127.0.0.1:8091
+images:
+  - name: edificare-auth
+    newName: edificare-integracion-auth
+    newTag: local
+  - name: edificare-finance
+    newName: edificare-integracion-finance
+    newTag: local
+  - name: edificare-community
+    newName: edificare-integracion-community
+    newTag: local
+  - name: edificare-frontend
+    newName: edificare-integracion-frontend
+    newTag: local

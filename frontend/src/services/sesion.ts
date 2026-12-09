@@ -1,6 +1,5 @@
 import axios from 'axios'
-
-export type Rol = 'ADMIN_EDIFICIO' | 'RESIDENTE'
+export type Rol = 'ADMIN_GENERAL' | 'ADMIN_EDIFICIO' | 'RESIDENTE'
 export interface Usuario { id: number; correo: string; nombres: string; apellidos: string; rol: Rol }
 
 // localhost mantiene las cookies same-site entre el frontend y Auth en desarrollo.
@@ -22,6 +21,7 @@ export function alCerrarSesionEnOtraPestana(callback: () => void): () => void {
   canal?.addEventListener('message', recibir)
   return () => canal?.removeEventListener('message', recibir)
 }
+
 
 export async function solicitar<T>(baseURL: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, data?: unknown): Promise<T> {
   if (!access) await renovarSesion()

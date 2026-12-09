@@ -83,6 +83,23 @@ class AutenticacionTests(TestCase):
         self.assertEqual(self.client.get('/api/auth/users/').status_code, 403)
         self.assertEqual(self.client.post('/api/auth/users/', {}, format='json').status_code, 403)
 
+    def test_admin_general_aislado_y_sin_escalada(self):
+        User = get_user_model()
+        general = User.objects.create_user('general', 'general@example.com', 'Clave-segura-123')
+        Perfil.objects.create(usuario=general, rol='ADMIN_GENERAL')
+        self.autenticar(general)
+        with patch('cuentas.general.catalogo', return_value=[]):
+            respuesta = self.client.get('/api/auth/users/')
+            self.assertEqual(respuesta.status_code, 200)
+            self.assertEqual(respuesta.data, [])
+            alta = self.client.post('/api/auth/users/', {
+                'correo': 'privilegio@example.com', 'password': 'Una-clave-muy-segura-123',
+                'nombres': 'No', 'apellidos': 'Permitido', 'rol': 'ADMIN_GENERAL',
+                'edificio_id': str(UUID(int=1)),
+            }, format='json')
+        self.assertEqual(alta.status_code, 400)
+        self.assertFalse(User.objects.filter(email='privilegio@example.com').exists())
+
     def test_aislamiento_edificio(self):
         self.autenticar(self.admin)
         r = self.client.get('/api/auth/users/')
