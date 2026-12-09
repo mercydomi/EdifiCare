@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: edificare-integracion
 resources:
   - base.json
+  - migraciones.json
   - aplicaciones.json
   - hpa.yaml
 patches:
