@@ -1,0 +1,150 @@
+name: edificare-integracion
+services:
+  postgres:
+    image: postgres:15
+    container_name: edificare-integracion-postgres
+    environment:
+      POSTGRES_USER: edificare_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Configure AUTH_DB_PASSWORD}
+      FINANCE_DB_PASSWORD: ${FINANCE_DB_PASSWORD:?Configure FINANCE_DB_PASSWORD}
+      COMMUNITY_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD:?Configure COMMUNITY_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - edificare_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sh:/docker-entrypoint-initdb.d/10-edificare.sh:ro
+    networks:
+      - edificare_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edificare_admin -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  auth:
+    image: edificare-integracion-auth:local
+    build:
+      context: ./backend
+      args: { SERVICE: auth_service }
+    environment: &auth_environment
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?Configure AUTH_SECRET_KEY}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Configure AUTH_DB_PASSWORD}
+      FINANCE_INTERNAL_TOKEN: ${FINANCE_INTERNAL_TOKEN:?Configure FINANCE_INTERNAL_TOKEN}
+      FINANCE_INTERNAL_URL: http://finance:8000
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DJANGO_DEBUG: 'false'
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,auth
+      DJANGO_CORS_ALLOWED_ORIGINS: http://localhost:8090,http://127.0.0.1:8090
+      AUTH_COOKIE_SECURE: 'false'
+    volumes: &auth_keys
+      - ./backend/auth_service/keys/auth_private.pem:/app/auth_service/keys/auth_private.pem:ro
+      - ./backend/auth_service/keys/auth_public.pem:/app/auth_service/keys/auth_public.pem:ro
+    networks: [edificare_network, aplicacion]
+    depends_on:
+      auth-migrate: { condition: service_completed_successfully }
+    healthcheck: &django_health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  auth-migrate:
+    image: edificare-integracion-auth:local
+    environment: *auth_environment
+    volumes: *auth_keys
+    command: ["python", "/app/migrate_locked.py"]
+    networks: [edificare_network, aplicacion]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+  finance:
+    image: edificare-integracion-finance:local
+    build:
+      context: ./backend
+      args: { SERVICE: finance_service }
+    environment: &finance_environment
+      FINANCE_SECRET_KEY: ${FINANCE_SECRET_KEY:?Configure FINANCE_SECRET_KEY}
+      FINANCE_DB_PASSWORD: ${FINANCE_DB_PASSWORD:?Configure FINANCE_DB_PASSWORD}
+      FINANCE_INTERNAL_TOKEN: ${FINANCE_INTERNAL_TOKEN:?Configure FINANCE_INTERNAL_TOKEN}
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DJANGO_DEBUG: 'false'
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,finance
+      AUTH_PUBLIC_KEY_PATH: /run/edificare/auth_public.pem
+      AUTH_USERINFO_URL: http://auth:8000/api/auth/me/
+    volumes: &public_key
+      - ./backend/auth_service/keys/auth_public.pem:/run/edificare/auth_public.pem:ro
+    networks: [edificare_network, aplicacion]
+    depends_on:
+      finance-migrate: { condition: service_completed_successfully }
+      auth: { condition: service_healthy }
+    healthcheck: *django_health
+    restart: unless-stopped
+  finance-migrate:
+    image: edificare-integracion-finance:local
+    environment: *finance_environment
+    volumes: *public_key
+    command: ["python", "/app/migrate_locked.py"]
+    networks: [edificare_network, aplicacion]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+  community:
+    image: edificare-integracion-community:local
+    build:
+      context: ./backend
+      args: { SERVICE: community_service }
+    environment: &community_environment
+      COMMUNITY_SECRET_KEY: ${COMMUNITY_SECRET_KEY:?Configure COMMUNITY_SECRET_KEY}
+      COMMUNITY_DB_PASSWORD: ${COMMUNITY_DB_PASSWORD:?Configure COMMUNITY_DB_PASSWORD}
+      DB_HOST: postgres
+      DB_PORT: '5432'
+      DJANGO_DEBUG: 'false'
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,community
+      AUTH_PUBLIC_KEY_PATH: /run/edificare/auth_public.pem
+      AUTH_USERINFO_URL: http://auth:8000/api/auth/me/
+    volumes: *public_key
+    networks: [edificare_network, aplicacion]
+    depends_on:
+      community-migrate: { condition: service_completed_successfully }
+      auth: { condition: service_healthy }
+    healthcheck: *django_health
+    restart: unless-stopped
+  community-migrate:
+    image: edificare-integracion-community:local
+    environment: *community_environment
+    volumes: *public_key
+    command: ["python", "/app/migrate_locked.py"]
+    networks: [edificare_network, aplicacion]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+  frontend:
+    image: edificare-integracion-frontend:local
+    build: ./frontend
+    ports:
+      - '127.0.0.1:8090:8080'
+    networks: [aplicacion, publica]
+    depends_on:
+      auth: { condition: service_healthy }
+      finance: { condition: service_healthy }
+      community: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  edificare_pgdata:
+    name: edificare-integracion_pgdata
+networks:
+  edificare_network:
+    name: edificare-integracion_network
+  aplicacion:
+    name: edificare-integracion_aplicacion_interna
+    internal: true
+  publica:
+    name: edificare-integracion_gateway
