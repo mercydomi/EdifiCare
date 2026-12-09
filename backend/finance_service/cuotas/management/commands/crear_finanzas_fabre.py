@@ -56,6 +56,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--admin-brindizi', type=int, required=True)
         parser.add_argument('--admin-wabi', type=int, required=True)
+        parser.add_argument('--force', action='store_true', help='Autoriza actualizar gastos Fabre existentes.')
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -124,7 +125,8 @@ class Command(BaseCommand):
                         f'2026{mes:02d}-{indice+1:02d}'
                     )
 
-                    Gasto.objects.update_or_create(
+                    metodo_gasto = Gasto.objects.update_or_create if options['force'] else Gasto.objects.get_or_create
+                    metodo_gasto(
                         id=identificador(referencia),
                         defaults={
                             'periodo': periodo,

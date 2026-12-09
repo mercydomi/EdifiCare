@@ -6,7 +6,7 @@ from django.test import TestCase, TransactionTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 from seguridad.autenticacion import Identidad
-from .models import AreaComun, Comunicado, Reserva
+from .models import AreaComun, Comunicado, Reserva, ServicioAdicional
 
 class ComunidadTests(TestCase):
     def setUp(self):
@@ -127,6 +127,25 @@ class ComunidadTests(TestCase):
         counts=(AreaComun.objects.count(),Reserva.objects.count(),Comunicado.objects.count())
         call_command('crear_comunidad_demo',stdout=StringIO())
         self.assertEqual((AreaComun.objects.count(),Reserva.objects.count(),Comunicado.objects.count()),counts)
+
+    def test_crear_servicios_fabre_es_idempotente_y_no_sobrescribe(self):
+        brindizi = UUID(int=11)
+        wabi = UUID(int=12)
+        call_command('crear_servicios_fabre', '--brindizi', str(brindizi), '--wabi', str(wabi), stdout=StringIO())
+        servicio = ServicioAdicional.objects.get(edificio_id=brindizi, nombre='Limpieza de departamento')
+        servicio.tarifa = 99
+        servicio.descripcion = 'Tarifa personalizada'
+        servicio.save()
+
+        salida = StringIO()
+        call_command('crear_servicios_fabre', '--brindizi', str(brindizi), '--wabi', str(wabi), stdout=salida)
+
+        servicio.refresh_from_db()
+        self.assertEqual(ServicioAdicional.objects.filter(edificio_id=brindizi).count(), 2)
+        self.assertEqual(ServicioAdicional.objects.filter(edificio_id=wabi).count(), 3)
+        self.assertEqual(str(servicio.tarifa), '99.00')
+        self.assertEqual(servicio.descripcion, 'Tarifa personalizada')
+        self.assertIn('0 nuevos, 5 existentes sin cambios', salida.getvalue())
 
 
 class ConcurrenciaReservasTests(TransactionTestCase):

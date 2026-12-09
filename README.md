@@ -82,7 +82,8 @@ docker compose exec auth python manage.py crear_usuarios_fabre
 docker compose exec auth python manage.py completar_residentes_fabre
 docker compose exec auth python manage.py crear_admin_general
 docker compose exec community python manage.py crear_comunidad_fabre
-docker compose exec community python manage.py configurar_tarifas_fabre
+docker compose exec community python manage.py configurar_tarifas_fabre --force
+docker compose exec community python manage.py crear_servicios_fabre --brindizi UUID_BRINDIZI --wabi UUID_WABI
 ```
 
 Obtener los ID de Claudia y Ricardo desde Auth:
@@ -98,6 +99,8 @@ docker compose exec finance python manage.py crear_finanzas_fabre --admin-brindi
 docker compose exec finance python manage.py completar_finanzas_fabre
 docker compose exec community python manage.py crear_comunicados_fabre --admin-brindizi ID_BRINDIZI --admin-wabi ID_WABI
 ```
+
+Los comandos Fabre conservan los registros que ya existen. Para actualizar intencionalmente inmuebles, áreas, gastos o tarifas use su opción `--force`; la creación de usuarios sólo renueva claves con `--renovar-claves`. Las claves generadas no se escriben en archivos temporales.
 
 Para cargar las reservas simuladas, exportar los perfiles y copiar el JSON temporal al contenedor (Git Bash):
 

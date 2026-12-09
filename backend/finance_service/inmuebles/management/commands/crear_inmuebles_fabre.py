@@ -65,12 +65,16 @@ class Command(BaseCommand):
 
     help = 'Crea los inmuebles del caso academico Fabre.'
 
+    def add_arguments(self, parser):
+        parser.add_argument('--force', action='store_true', help='Autoriza actualizar registros Fabre existentes.')
+
     @transaction.atomic
     def handle(self, *args, **options):
 
         for proyecto in PROYECTOS:
 
-            edificio, creado = Edificio.objects.update_or_create(
+            metodo_edificio = Edificio.objects.update_or_create if options['force'] else Edificio.objects.get_or_create
+            edificio, creado = metodo_edificio(
                 id=identificador(proyecto['clave']),
                 defaults={
                     'nombre': proyecto['nombre'],
@@ -114,7 +118,8 @@ class Command(BaseCommand):
 
                 acumulado += coeficiente
 
-                Departamento.objects.update_or_create(
+                metodo_departamento = Departamento.objects.update_or_create if options['force'] else Departamento.objects.get_or_create
+                metodo_departamento(
                     id=identificador(
                         f"{proyecto['clave']}-{numero}"
                     ),

@@ -3,7 +3,6 @@ import secrets
 import string
 
 from uuid import uuid5, NAMESPACE_URL
-from pathlib import Path
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -62,7 +61,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
 
         User = get_user_model()
-        credenciales = []
 
         for alias, nombre, apellido, rol, edificio, dep in USUARIOS:
 
@@ -83,11 +81,7 @@ class Command(BaseCommand):
                 usuario.set_password(password)
                 usuario.save()
 
-                credenciales.append(
-                    f'{correo} | {password} | {rol}'
-                )
-
-            Perfil.objects.update_or_create(
+            Perfil.objects.get_or_create(
                 usuario=usuario,
                 defaults={
                     'rol': rol,
@@ -102,16 +96,6 @@ class Command(BaseCommand):
             self.stdout.write(
                 f'ID: {usuario.id} | {correo} | {rol}'
             )
-
-        if credenciales:
-            ruta = Path('/tmp/credenciales_fabre.txt')
-
-            ruta.write_text(
-                '\n'.join(credenciales),
-                encoding='utf-8'
-            )
-
-            ruta.chmod(0o600)
 
         self.stdout.write(
             self.style.SUCCESS('Usuarios Fabre registrados.')

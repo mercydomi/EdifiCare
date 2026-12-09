@@ -100,6 +100,9 @@ class Command(BaseCommand):
 
     help = 'Registra las áreas comunes del caso Fabre.'
 
+    def add_arguments(self, parser):
+        parser.add_argument('--force', action='store_true', help='Autoriza actualizar registros Fabre existentes.')
+
     @transaction.atomic
     def handle(self, *args, **options):
 
@@ -107,7 +110,8 @@ class Command(BaseCommand):
 
             for clave, nombre, tipo, capacidad, apertura, cierre, duracion, descripcion in areas:
 
-                AreaComun.objects.update_or_create(
+                metodo = AreaComun.objects.update_or_create if options['force'] else AreaComun.objects.get_or_create
+                metodo(
                     id=identificador(f'{edificio}-area-{clave}'),
                     defaults={
                         'edificio_id': identificador(edificio),

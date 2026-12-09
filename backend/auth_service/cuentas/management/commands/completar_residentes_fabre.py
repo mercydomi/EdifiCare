@@ -1,7 +1,6 @@
 
 import secrets
 
-from pathlib import Path
 from uuid import uuid5, NAMESPACE_URL
 
 from django.contrib.auth import get_user_model
@@ -58,7 +57,6 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
 
         User = get_user_model()
-        credenciales = []
         cantidad = 0
 
         for edificio, residentes in RESIDENTES.items():
@@ -100,26 +98,11 @@ class Command(BaseCommand):
                     departamento_id=departamento
                 )
 
-                credenciales.append(
-                    f'{correo} | {password} | '
-                    f'{edificio} | Dpto. {numero}'
-                )
-
                 cantidad += 1
 
                 self.stdout.write(
                     f'{edificio} | {numero} | {nombres} {apellidos}'
                 )
-
-        if credenciales:
-            ruta = Path('/tmp/nuevos_residentes_fabre.txt')
-
-            ruta.write_text(
-                '\n'.join(credenciales),
-                encoding='utf-8'
-            )
-
-            ruta.chmod(0o600)
 
         self.stdout.write(
             self.style.SUCCESS(
