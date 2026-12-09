@@ -7,15 +7,15 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 root = Path(__file__).resolve().parents[2]
-env = dotenv_values(root / '.env')
-demo = dotenv_values(root / '.env.demo')
-keys = root / 'backend' / 'auth_service' / 'keys'
+env = dotenv_values(root / '.env.kubernetes')
+demo = dotenv_values(root / '.env.kubernetes.demo')
+keys = root / 'infrastructure' / 'kubernetes' / 'keys-integracion'
 
 
 def entry(name, values):
     if any(not value for value in values.values()):
         raise SystemExit(f'Falta un valor local necesario para {name}.')
-    return {'apiVersion': 'v1', 'kind': 'Secret', 'metadata': {'name': name, 'namespace': 'edificare'},
+    return {'apiVersion': 'v1', 'kind': 'Secret', 'metadata': {'name': name, 'namespace': 'edificare-integracion'},
             'type': 'Opaque', 'data': {k: base64.b64encode(v.encode()).decode() for k, v in values.items()}}
 
 
@@ -35,4 +35,4 @@ resources = [
     entry('demo-passwords', select(demo, 'DEMO_ADMIN_PASSWORD', 'DEMO_RESIDENTE1_PASSWORD', 'DEMO_RESIDENTE2_PASSWORD', 'DEMO_OTRO_PASSWORD')),
 ]
 payload = json.dumps({'apiVersion': 'v1', 'kind': 'List', 'items': resources}).encode()
-subprocess.run(['kubectl', '--context', 'edificare', 'apply', '-f', '-'], input=payload, check=True)
+subprocess.run(['kubectl', '--context', 'edificare-integracion', 'apply', '-f', '-'], input=payload, check=True)
